@@ -238,6 +238,8 @@
             <option value="Kwai">Kwai</option>
             <option value="TikTok">TikTok</option>
             <option value="Tik Tok J&amp;T">Tik Tok J&amp;T</option>
+            <option value="Temu ClickVest">Temu ClickVest</option>
+            <option value="Kwai FreeVest">Kwai FreeVest</option>
           </select>
         </label>
         <button id="qrToggle" class="qr-button" type="button" aria-pressed="false">▦ Abrir leitor QR</button>
@@ -298,7 +300,7 @@
 
   <script>
     'use strict';
-    const STORES = ['Shopee', 'Shein', 'Mercado Livre', 'Kwai', 'TikTok', 'Tik Tok J&T'];
+    const STORES = ['Shopee', 'Shein', 'Mercado Livre', 'Kwai', 'TikTok', 'Tik Tok J&T', 'Temu ClickVest', 'Kwai FreeVest'];
     const STORAGE_KEY = 'controle-pedidos-entregas-v1';
     const recognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
     const storeGrid = document.getElementById('storeGrid');
@@ -1192,12 +1194,15 @@
 
     function parseUtterance(transcript) {
       const normalized = normalize(transcript);
-      const stores = ['Mercado Livre', 'Shopee', 'Shein', 'Kwai', 'Tik Tok J&T', 'TikTok'];
+      const stores = ['Mercado Livre', 'Kwai FreeVest', 'Temu ClickVest', 'Tik Tok J&T', 'Shopee', 'Shein', 'Kwai', 'TikTok'];
+      const spokenAliases = {
+        'Tik Tok J&T': ['tik tok j t', 'tiktok j t', 'tik tok j e t', 'tiktok j e t'],
+        'Kwai FreeVest': ['kwai freevest', 'kwai free vest'],
+        'Temu ClickVest': ['temu clickvest', 'temu click vest']
+      };
       let store = null;
       for (const candidate of stores) {
-        const aliases = candidate === 'Tik Tok J&T'
-          ? ['tik tok j t', 'tiktok j t', 'tik tok j e t', 'tiktok j e t']
-          : [normalize(candidate)];
+        const aliases = spokenAliases[candidate] || [normalize(candidate)];
         if (aliases.some(alias => (' ' + normalized + ' ').includes(' ' + alias + ' '))) {
           store = candidate;
           break;

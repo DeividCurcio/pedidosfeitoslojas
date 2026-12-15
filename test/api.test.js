@@ -181,6 +181,36 @@ test('accounts share team orders and live snapshots while preserving import idem
   assert.ok(afterUndo.payload.orders.some(order => order.store === 'Shein'));
 });
 
+test('accepts Temu ClickVest and Kwai FreeVest and still rejects an unknown store', async () => {
+  const client = {};
+  const suffix = Date.now();
+  const signup = await request(client, '/api/auth/register', 'POST', {
+    displayName: 'Novas Lojas',
+    email: `lojas-${suffix}@example.test`,
+    password: 'senha-segura-123'
+  });
+  assert.equal(signup.response.status, 201);
+  const team = await request(client, '/api/teams', 'POST', { name: 'Novas lojas' });
+  assert.equal(team.response.status, 201);
+
+  for (const store of ['Temu ClickVest', 'Kwai FreeVest']) {
+    const created = await request(client, '/api/orders', 'POST', { store, quantity: 1, origin: 'manual' });
+    assert.equal(created.response.status, 201);
+    assert.equal(created.payload.order.store, store);
+    assert.equal(created.payload.order.quantity, 1);
+  }
+
+  const orders = await request(client, '/api/orders', 'GET');
+  assert.deepEqual(orders.payload.orders.map(order => order.store).sort(), ['Kwai FreeVest', 'Temu ClickVest']);
+
+  const rejected = await request(client, '/api/orders', 'POST', {
+    store: 'Loja Inexistente',
+    quantity: 1,
+    origin: 'manual'
+  });
+  assert.equal(rejected.response.status, 400);
+});
+
 test('state-changing requests reject cross-origin requests', async () => {
   const response = await fetch(origin + '/api/auth/register', {
     method: 'POST',
