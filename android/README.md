@@ -7,14 +7,16 @@ Pacote padrão: **`com.deividcurcio.pedidosmarketplace`**
 1. Abra o [Firebase Console](https://console.firebase.google.com/) → projeto **pedidos-marketplace**.
 2. **Project settings** → **Your apps** → **Add app** → Android.
 3. Package name: `com.deividcurcio.pedidosmarketplace`
-4. Baixe `google-services.json` e coloque em `android/app/google-services.json` (não use o `.example`).
+4. O arquivo real `android/app/google-services.json` já foi gerado via CLI para o app
+   `1:466794436632:android:6e7d0701fd1fba3160cb6d` (pacote `com.deividcurcio.pedidosmarketplace`).
+   O `.example` permanece só como referência de formato.
 
-Via CLI (com login):
+Para regenerar via CLI:
 
 ```bash
-npx firebase-tools use pedidos-marketplace
-npx firebase-tools apps:create android com.deividcurcio.pedidosmarketplace --display-name "Pedidos Marketplace"
-npx firebase-tools apps:sdkconfig ANDROID <APP_ID> -o android/app/google-services.json
+npx -y firebase-tools@latest use pedidos-marketplace
+npx -y firebase-tools@latest apps:list
+npx -y firebase-tools@latest apps:sdkconfig ANDROID 1:466794436632:android:6e7d0701fd1fba3160cb6d -o android/app/google-services.json
 ```
 
 ## SHA-1 / SHA-256 (Google Sign-in e Phone Auth no Android)

@@ -4,7 +4,7 @@
       "emailPassword": true,
       "googleSignIn": {
         "oAuthBrandDisplayName": "Controle de Pedidos — Entregas",
-        "supportEmail": "REPLACE_WITH_YOUR_EMAIL@example.com",
+        "supportEmail": "deividtkd61@gmail.com",
         "authorizedRedirectUris": [
           "https://pedidos-marketplace.firebaseapp.com/__/auth/handler",
           "http://localhost"

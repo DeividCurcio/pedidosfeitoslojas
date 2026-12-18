@@ -14,7 +14,8 @@ window.FIREBASE_CONFIG = {
   apiKey: 'YOUR_API_KEY',
   authDomain: 'pedidos-marketplace.firebaseapp.com',
   projectId: 'pedidos-marketplace',
-  storageBucket: 'pedidos-marketplace.appspot.com',
+  storageBucket: 'pedidos-marketplace.firebasestorage.app',
   messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-  appId: 'YOUR_APP_ID'
+  appId: 'YOUR_APP_ID',
+  measurementId: 'YOUR_MEASUREMENT_ID'
 };
