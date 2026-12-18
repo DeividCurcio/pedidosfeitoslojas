@@ -1,38 +1,116 @@
-# Controle de Pedidos — API própria
+# Controle de Pedidos — Entregas (Firebase)
 
-O aplicativo continua sendo uma página HTML única, servida pela API no mesmo domínio. A API usa Node.js e SQLite para contas de e-mail/senha, equipes e pedidos compartilhados; atualizações de equipe chegam aos navegadores por Server-Sent Events.
+Mobile-first web app to count delivery orders per marketplace store by **voice** (Web Speech API, pt-BR) or manual/+QR entry. Backend is **Firebase Auth + Cloud Firestore** (project `pedidos-marketplace`). The old Node/SQLite teams API was removed; `server.js` is only a thin static file server for local use.
 
-## Rodar neste computador
+**Stores:** Shopee · Shein · Mercado Livre · Kwai · TikTok
 
-1. Instale Node.js 22 ou mais recente.
-2. Na pasta do projeto, rode `npm install`.
-3. Rode `npm start`.
-4. Abra `http://localhost:3000` — não abra o HTML diretamente como `file://`.
+## Quick start (local)
 
-O banco é criado em `data/pedidos.sqlite`. Essa pasta é ignorada pelo Git e contém os dados das contas e pedidos; faça backup protegido antes de migrar ou trocar de máquina.
+1. Node.js 22+.
+2. Copy config if needed: `cp firebase-config.example.js firebase-config.js`
+3. Fill `firebase-config.js` with the **Web** SDK config (see below).
+4. `npm start` → open `http://localhost:3000` (HTTPS or localhost required for mic / Google popup / Phone reCAPTCHA).
 
-## Contas e equipes
+Or deploy Hosting: `npm run deploy:hosting` (after login + config).
 
-- Crie uma conta com nome, e-mail e senha de pelo menos 10 caracteres.
-- A primeira pessoa cria a equipe e compartilha o código de convite de 6 caracteres.
-- As demais criam suas próprias contas e entram com o código.
-- Ao criar ou entrar em uma equipe, os lançamentos locais deste aparelho podem ser importados. A importação é idempotente e os registros locais não são apagados.
-- `file://` e `http://localhost` têm armazenamentos separados no navegador. Se os registros estiverem no HTML aberto diretamente, use **Exportar registros locais** antes de mudar para o servidor; depois, qualquer membro da equipe pode importar o backup JSON.
-- Os pedidos feitos na equipe são compartilhados, mostram quem lançou e atualizam a lista e a presença de pessoas online em tempo real.
+## Firebase project setup (CLI-first)
 
-As senhas são armazenadas como hashes `scrypt`; o navegador recebe um cookie de sessão `HttpOnly`. A API limita tentativas de login/cadastro/convite por endereço IP. Esta versão não envia e-mails de confirmação nem recuperação de senha.
+Project ID: **`pedidos-marketplace`**
 
-## Publicar na Render
+```bash
+npx -y firebase-tools@latest login          # or: login --no-localhost
+npx -y firebase-tools@latest use pedidos-marketplace
+npx -y firebase-tools@latest apps:list
+```
 
-O arquivo `render.yaml` define um serviço Node na região da Virgínia, uma verificação de saúde e um disco persistente de 1 GB para o SQLite. Para publicar:
+### Web SDK config → `firebase-config.js`
 
-1. Abra o [painel da Render](https://dashboard.render.com/) e escolha **New → Blueprint**.
-2. Conecte `DeividCurcio/pedidosfeitoslojas` e selecione a branch `main`.
-3. Revise o serviço e o preço no painel antes de confirmar a criação.
-4. Após o deploy, abra a URL `onrender.com` informada pela Render. Essa URL é o app completo; o GitHub Pages não executa a API Node nem persiste o SQLite.
+```bash
+npx -y firebase-tools@latest apps:sdkconfig WEB --project pedidos-marketplace
+# Paste apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId
+# into firebase-config.js (see firebase-config.example.js).
+```
 
-O plano configurado é `0.5c-512mb` (US$ 7/mês) mais disco de 1 GB (US$ 0,25/GB/mês), conforme a tabela de preços consultada em novembro de 2026. Podem existir cobranças adicionais de tráfego ou impostos; confirme o valor vigente no painel antes de provisionar.
+Client `apiKey` is public by design; access is gated by Auth + `firestore.rules`.
 
-O serviço lê `RENDER_EXTERNAL_URL` para validar a origem HTTPS. `DATA_DIR=/var/data` aponta para o disco; `TRUST_PROXY=1` confia nos cabeçalhos do proxy da Render para rate limiting. O SQLite com disco persistente exige uma única instância; não habilite escala horizontal. Configure backups e nunca envie `.env` ou `data/` ao Git.
+### Android app + `google-services.json` (do **not** use Console download)
 
-Para outro host, configure `NODE_ENV=production`, `APP_ORIGIN` com a origem HTTPS exata, `PORT` conforme o provedor, `DATA_DIR` em um volume persistente e `TRUST_PROXY=1` somente atrás de um proxy confiável.
+Package: **`com.deividcurcio.pedidosmarketplace`**
+
+```bash
+# Create if missing
+npx -y firebase-tools@latest apps:create ANDROID \
+  --package-name com.deividcurcio.pedidosmarketplace \
+  --display-name "Pedidos Marketplace" \
+  --project pedidos-marketplace
+
+# List apps, then pull config by APP_ID
+npx -y firebase-tools@latest apps:list --project pedidos-marketplace
+npx -y firebase-tools@latest apps:sdkconfig ANDROID <APP_ID> \
+  --project pedidos-marketplace \
+  -o android/app/google-services.json
+```
+
+See `android/README.md` for Capacitor / SHA fingerprints.
+
+## Auth providers
+
+`firebase.json` enables **Email/Password** and **Google Sign-In** for CLI deploy:
+
+```bash
+npx -y firebase-tools@latest deploy --only auth
+```
+
+Update `auth.providers.googleSignIn.supportEmail` in `firebase.json` to your real support address before deploy if needed.
+
+### Phone Authentication (Console-only)
+
+Phone / SMS **cannot** be fully enabled via CLI. In Firebase Console → Authentication → Sign-in method:
+
+1. Enable **Phone**.
+2. Confirm reCAPTCHA / App Check settings for Web.
+3. For Android Phone + Google: add **SHA-1 / SHA-256** fingerprints (see `android/README.md`).
+
+Also add Hosting / custom domains under **Authentication → Settings → Authorized domains** (use `localhost` without port).
+
+## Firestore
+
+- Path: `users/{uid}/lancamentos/{lancamentoId}`
+- Fields: `loja`, `quantidade` (1–999), `createdAt` (Timestamp, immutable), `origem` (`voz`|`manual`|`qr`)
+- Rules file: `firestore.rules` (owner-only; validators on create/update)
+
+Deploy rules:
+
+```bash
+npx -y firebase-tools@latest deploy --only firestore:rules
+# Dry-run when logged in:
+npx -y firebase-tools@latest deploy --only firestore:rules --dry-run
+```
+
+I've set up **prototype** Security Rules so only the signed-in owner can read/write their own lançamentos, with schema and immutability checks. Review and verify them before broadly sharing the app; ask if you want them hardened further.
+
+Optional localStorage cache mirrors data per uid for offline resilience; Firestore remains source of truth when online.
+
+## Voice / browser notes
+
+- Big **Falar** button; states: listening / processing / mic error (`aria-live`).
+- Parses natural Brazilian Portuguese number words; qty defaults to **1** if only the store is spoken; unclear utterances show a toast — never invents.
+- Speaks confirmation via `speechSynthesis`.
+- **Safari / iOS:** Web Speech Recognition is limited or unavailable; use Chrome on Android or manual/+QR controls. Mic needs HTTPS or localhost.
+
+## Scripts
+
+| Command | Purpose |
+|--------|---------|
+| `npm start` | Static server on `:3000` |
+| `npm test` | Smoke tests (static serve + rules presence) |
+| `npm run deploy:rules` | Deploy Firestore rules |
+| `npm run deploy:auth` | Deploy Auth provider config |
+| `npm run deploy:hosting` | Deploy Firebase Hosting |
+
+## What replaced the old stack
+
+- Removed SQLite / cookie sessions / team SSE API.
+- Auth gate: Email/password, Google, Phone (RecaptchaVerifier on Web).
+- Data per user in Firestore (not shared team SQLite).
+- `render.yaml` is obsolete for the SQLite Blueprint; prefer Firebase Hosting.
