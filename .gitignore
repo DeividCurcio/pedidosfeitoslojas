@@ -4,3 +4,6 @@ data/
 .env.*
 !.env.example
 npm-debug.log*
+android/app/google-services.json
+.firebase/
+*.log

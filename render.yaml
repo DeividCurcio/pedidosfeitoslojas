@@ -1,21 +1,5 @@
-services:
-  - type: web
-    name: pedidosfeitoslojas-api
-    runtime: node
-    region: virginia
-    plan: 0.5c-512mb
-    buildCommand: npm ci
-    startCommand: npm start
-    healthCheckPath: /api/health
-    autoDeployTrigger: checksPass
-    disk:
-      name: pedidos-data
-      mountPath: /var/data
-      sizeGB: 1
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: DATA_DIR
-        value: /var/data
-      - key: TRUST_PROXY
-        value: "1"
+# Legacy Render Blueprint for the old Node/SQLite API.
+# This app now uses Firebase Auth + Firestore + (optional) Firebase Hosting.
+# Prefer: npx -y firebase-tools@latest deploy --only hosting
+# Kept only as a historical pointer — do not provision a new SQLite service.
+services: []

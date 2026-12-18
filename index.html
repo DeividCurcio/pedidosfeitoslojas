@@ -3,39 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f7fb">
+  <meta name="theme-color" content="#f5f7fb" id="themeColorMeta">
   <title>Controle de Pedidos — Entregas</title>
   <style>
     :root {
       color-scheme: light;
-      --bg: #f5f7fb;
-      --surface: #fff;
-      --surface-soft: #f8faff;
-      --text: #172033;
-      --muted: #64708a;
-      --line: #e2e8f2;
-      --primary: #5b42d6;
-      --primary-dark: #4630b6;
-      --primary-soft: #efedff;
-      --green: #157347;
+      --bg: #eef2f8;
+      --bg-accent: radial-gradient(1200px 600px at 10% -10%, #dfe8ff 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #e8f6ef 0%, transparent 50%),
+        linear-gradient(180deg, #f7f9fc 0%, #eef2f8 100%);
+      --surface: #ffffff;
+      --surface-soft: #f4f7fc;
+      --text: #152033;
+      --muted: #5f6b82;
+      --line: #d9e0ec;
+      --primary: #1f6feb;
+      --primary-dark: #1558c0;
+      --primary-soft: #e8f0fe;
+      --green: #0f7b46;
       --red: #b42318;
-      --shadow: 0 12px 32px rgba(27, 38, 71, .07);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --shadow: 0 14px 36px rgba(21, 32, 51, .08);
+      --toast-bg: #1c2434;
+      font-family: "Segoe UI", "Trebuchet MS", Candara, Calibri, sans-serif;
       font-synthesis: none;
     }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f141d;
+      --bg-accent: radial-gradient(1000px 500px at 0% 0%, #1a2740 0%, transparent 55%),
+        linear-gradient(180deg, #121826 0%, #0f141d 100%);
+      --surface: #1a2230;
+      --surface-soft: #222b3c;
+      --text: #e8eef8;
+      --muted: #9aa8c0;
+      --line: #2d394d;
+      --primary: #4c8dff;
+      --primary-dark: #3a76e0;
+      --primary-soft: #1c2f4d;
+      --green: #3ecf8e;
+      --red: #ff7b72;
+      --shadow: 0 14px 36px rgba(0, 0, 0, .35);
+      --toast-bg: #0b1018;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; min-width: 0; background: var(--bg); color: var(--text); }
+    body {
+      margin: 0;
+      min-width: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      background-image: var(--bg-accent);
+      color: var(--text);
+    }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
     .shell { width: min(1120px, 100%); margin: 0 auto; padding: 22px 16px 48px; }
-    .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
-    .brand-mark { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; color: white; background: var(--primary); border-radius: 14px; font-size: 22px; }
-    h1 { margin: 0; font-size: clamp(1.25rem, 4vw, 1.8rem); line-height: 1.2; letter-spacing: -.035em; }
+    .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 48px;
+      color: white; background: var(--primary); border-radius: 14px; font-size: 1.35rem; font-weight: 800;
+    }
+    h1 { margin: 0; font-size: clamp(1.25rem, 4vw, 1.8rem); line-height: 1.2; letter-spacing: -.03em; }
     .subtitle { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+    .top-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
     .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
     .voice-panel { display: grid; grid-template-columns: 1fr; gap: 18px; padding: 20px; margin-bottom: 18px; }
     .voice-copy { display: flex; align-items: flex-start; gap: 12px; }
-    .voice-indicator { width: 12px; height: 12px; flex: 0 0 12px; margin-top: 6px; border-radius: 50%; background: #98a2b3; box-shadow: 0 0 0 5px #f0f2f6; }
+    .voice-indicator { width: 12px; height: 12px; flex: 0 0 12px; margin-top: 6px; border-radius: 50%; background: #98a2b3; box-shadow: 0 0 0 5px color-mix(in srgb, var(--line) 80%, transparent); }
     .voice-indicator.listening { background: #e5484d; box-shadow: 0 0 0 5px #ffeded; animation: pulse 1.2s infinite; }
     .voice-indicator.processing { background: #ed9b00; box-shadow: 0 0 0 5px #fff5dc; }
     .voice-indicator.success { background: #22a06b; box-shadow: 0 0 0 5px #e6f7ef; }
@@ -43,9 +76,13 @@
     @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(229,72,77,.12); } }
     .voice-label { margin: 0 0 3px; font-size: 1rem; font-weight: 750; }
     .voice-hint { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.45; }
-    .speak-button { min-height: 58px; width: 100%; padding: 12px 22px; border: 0; border-radius: 16px; background: var(--primary); color: white; font-weight: 750; font-size: 1.08rem; box-shadow: 0 8px 18px rgba(91,66,214,.22); }
+    .speak-button {
+      min-height: 58px; width: 100%; padding: 12px 22px; border: 0; border-radius: 16px;
+      background: var(--primary); color: white; font-weight: 750; font-size: 1.08rem;
+      box-shadow: 0 8px 18px color-mix(in srgb, var(--primary) 28%, transparent);
+    }
     .speak-button:hover { background: var(--primary-dark); }
-    .speak-button[aria-pressed="true"] { background: #c62828; box-shadow: 0 8px 18px rgba(198,40,40,.18); }
+    .speak-button[aria-pressed="true"] { background: #c62828; }
     .speak-button:disabled { opacity: .58; cursor: not-allowed; }
     .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 24px 2px 12px; }
     .section-heading h2 { margin: 0; font-size: 1.1rem; letter-spacing: -.02em; }
@@ -57,8 +94,8 @@
     #specificDate { display: none; }
     #specificDate.visible { display: block; }
     .totals-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .total-box { padding: 14px 16px; background: var(--primary-soft); border: 1px solid #e4e0ff; border-radius: 16px; }
-    .total-box.general { background: #eff8f3; border-color: #daeee2; }
+    .total-box { padding: 14px 16px; background: var(--primary-soft); border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--line)); border-radius: 16px; }
+    .total-box.general { background: color-mix(in srgb, var(--green) 12%, var(--surface)); border-color: color-mix(in srgb, var(--green) 28%, var(--line)); }
     .total-caption { display: block; color: var(--muted); font-size: .78rem; font-weight: 650; }
     .total-number { display: block; margin-top: 2px; font-size: 1.8rem; line-height: 1.2; font-weight: 800; letter-spacing: -.04em; }
     .store-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
@@ -70,50 +107,61 @@
     .store-total span { display: block; margin-top: 4px; color: var(--muted); font-size: .73rem; }
     .last-time { min-height: 18px; margin: 12px 0; color: var(--muted); font-size: .79rem; }
     .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .action-button, .icon-button, .secondary-button, .danger-button { min-height: 46px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font-weight: 700; }
-    .action-button.primary { border-color: var(--primary); background: var(--primary); color: #fff; }
-    .action-button:hover, .secondary-button:hover { background: var(--surface-soft); }
-    .action-button.primary:hover { background: var(--primary-dark); }
+    .action-button, .icon-button, .secondary-button, .danger-button, .auth-primary, .theme-button {
+      min-height: 46px; min-width: 44px; padding: 9px 12px; border: 1px solid var(--line);
+      border-radius: 12px; background: var(--surface); color: var(--text); font-weight: 700;
+    }
+    .action-button.primary, .auth-primary, .qr-button {
+      border-color: var(--primary); background: var(--primary); color: #fff;
+    }
+    .action-button:hover, .secondary-button:hover, .theme-button:hover { background: var(--surface-soft); }
+    .action-button.primary:hover, .auth-primary:hover, .qr-button:hover { background: var(--primary-dark); }
     .custom-row { display: flex; gap: 8px; margin-top: 8px; }
-    .custom-row input { min-width: 0; width: 100%; height: 46px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); }
+    .custom-row input { min-width: 0; width: 100%; height: 46px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); background: var(--surface); }
     .custom-row button { min-width: 82px; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .qr-panel { margin-bottom: 20px; padding: 18px; }
     .qr-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
     .qr-store-label { display: grid; flex: 1 1 180px; gap: 6px; color: var(--muted); font-size: .84rem; font-weight: 650; }
     .qr-store-label select { width: 100%; }
-    .qr-button { min-height: 48px; padding: 10px 16px; border: 0; border-radius: 12px; background: var(--primary); color: white; font-weight: 750; }
+    .qr-button { min-height: 48px; padding: 10px 16px; border: 0; border-radius: 12px; font-weight: 750; }
     .qr-button.stop { background: #b42318; }
     .qr-status { min-height: 1.4em; margin: 12px 0 0; color: var(--muted); font-size: .88rem; line-height: 1.4; }
     .camera-wrap { display: none; overflow: hidden; margin-top: 12px; border-radius: 16px; background: #10131b; }
     .camera-wrap.visible { display: block; }
     .camera-wrap video { display: block; width: 100%; max-height: min(58vh, 480px); object-fit: cover; }
     [hidden] { display: none !important; }
-    .account-panel { margin-bottom: 18px; padding: 18px; }
-    .account-heading { margin: 0 0 6px; font-size: 1.05rem; }
-    .account-status { margin: 0 0 12px; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+    .auth-gate { margin-bottom: 18px; padding: 20px; }
+    .auth-gate h2 { margin: 0 0 6px; font-size: 1.15rem; }
+    .auth-status { margin: 0 0 14px; color: var(--muted); font-size: .9rem; line-height: 1.45; }
     .auth-grid { display: grid; gap: 14px; }
     .auth-form { display: grid; gap: 9px; align-content: start; }
     .auth-form h3 { margin: 0 0 2px; font-size: .95rem; }
     .auth-form label { display: grid; gap: 5px; color: var(--muted); font-size: .82rem; font-weight: 650; }
-    .auth-form input { width: 100%; min-width: 0; min-height: 46px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--text); }
+    .auth-form input {
+      width: 100%; min-width: 0; min-height: 46px; padding: 9px 11px;
+      border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--text);
+    }
     .auth-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
-    .auth-primary { min-height: 46px; padding: 9px 14px; border: 0; border-radius: 12px; background: var(--primary); color: white; font-weight: 750; }
-    .account-workspace { display: grid; gap: 12px; }
-    .team-tools { display: grid; gap: 12px; }
-    .team-code { display: inline-block; padding: 7px 10px; border: 1px dashed #9b8cff; border-radius: 9px; color: var(--primary-dark); background: var(--primary-soft); font-size: 1.12rem; font-weight: 850; letter-spacing: .12em; }
-    .member-list { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 7px 0 0; list-style: none; }
-    .member-list li { padding: 6px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .78rem; }
-    .member-list li.online { border-color: #b7e2ca; color: var(--green); background: #eff8f3; }
+    .auth-divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .8rem; margin: 4px 0; }
+    .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .config-banner {
+      margin-bottom: 16px; padding: 14px 16px; border-radius: 14px;
+      border: 1px solid #f0c36d; background: #fff8e8; color: #7a4d00; font-size: .9rem; line-height: 1.45;
+    }
+    html[data-theme="dark"] .config-banner { background: #3a2e14; border-color: #8a6a20; color: #ffd98a; }
+    .account-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 16px; padding: 12px 14px;
+    }
     .account-summary { margin: 0; color: var(--muted); font-size: .86rem; }
-    .account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .offline-notice { margin: 0; padding: 10px 12px; border-radius: 12px; color: #7a4d00; background: #fff5dc; font-size: .84rem; line-height: 1.4; }
+    .offline-notice { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; color: #7a4d00; background: #fff5dc; font-size: .84rem; line-height: 1.4; }
+    html[data-theme="dark"] .offline-notice { background: #3a2e14; color: #ffd98a; }
     .report-panel { overflow: hidden; }
     .report-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
     .report-toolbar p { margin: 0; color: var(--muted); font-size: .85rem; }
     .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .secondary-button, .danger-button { min-height: 44px; }
-    .danger-button { border-color: #f2d3d0; color: var(--red); }
+    .danger-button { border-color: color-mix(in srgb, var(--red) 35%, var(--line)); color: var(--red); }
     .launch-list { list-style: none; padding: 0; margin: 0; }
     .launch-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 13px 16px; border-bottom: 1px solid var(--line); }
     .launch-item:last-child { border-bottom: 0; }
@@ -121,19 +169,24 @@
     .launch-meta { margin: 4px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.4; overflow-wrap: anywhere; }
     .launch-qty { padding: 6px 9px; color: var(--primary-dark); background: var(--primary-soft); border-radius: 10px; font-weight: 800; white-space: nowrap; }
     .launch-trailing { display: flex; align-items: center; gap: 7px; }
-    .delete-button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--red); font-size: 1.05rem; }
+    .delete-button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--red); font-size: 1.05rem; }
     .empty-state { padding: 28px 16px; color: var(--muted); text-align: center; font-size: .9rem; }
-    .toast { position: fixed; z-index: 10; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); width: min(92vw, 440px); padding: 13px 16px; transform: translate(-50%, 18px); opacity: 0; pointer-events: none; color: white; background: #20283a; border-radius: 14px; box-shadow: var(--shadow); transition: opacity .18s, transform .18s; font-size: .9rem; }
+    .toast {
+      position: fixed; z-index: 10; left: 50%; bottom: max(18px, env(safe-area-inset-bottom));
+      width: min(92vw, 440px); padding: 13px 16px; transform: translate(-50%, 18px); opacity: 0;
+      pointer-events: none; color: white; background: var(--toast-bg); border-radius: 14px;
+      box-shadow: var(--shadow); transition: opacity .18s, transform .18s; font-size: .9rem;
+    }
     .toast.visible { transform: translate(-50%, 0); opacity: 1; }
     .print-report { display: none; }
-    :focus-visible { outline: 3px solid #8d7cff; outline-offset: 2px; }
+    #recaptcha-container { min-height: 1px; }
+    :focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 70%, white); outline-offset: 2px; }
     @media (min-width: 620px) {
       .shell { padding: 30px 24px 56px; }
       .voice-panel { grid-template-columns: 1fr auto; align-items: center; padding: 22px 24px; }
       .speak-button { width: auto; min-width: 180px; }
       .store-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .totals-strip { grid-template-columns: 1fr 1fr; }
-      .auth-grid, .team-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .auth-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (min-width: 920px) { .store-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media print {
@@ -155,154 +208,195 @@
 <body>
   <main class="shell">
     <header class="topbar">
-      <div class="brand-mark" aria-hidden="true">📦</div>
+      <div class="brand-mark" aria-hidden="true">CP</div>
       <div>
         <h1>Controle de Pedidos — Entregas</h1>
         <p class="subtitle">Anote cada pedido por voz ou manualmente.</p>
       </div>
+      <div class="top-actions">
+        <button id="themeButton" class="theme-button" type="button" aria-pressed="false">Tema escuro</button>
+      </div>
     </header>
 
-    <section class="panel account-panel" aria-labelledby="accountTitle">
-      <h2 id="accountTitle" class="account-heading">Conta e equipe</h2>
-      <p id="apiStatus" class="account-status" role="status" aria-live="polite">Verificando a API da equipe…</p>
-      <p class="account-status">Pedidos lançados numa equipe são enviados ao servidor e ficam visíveis para seus membros.</p>
-      <p id="accountNotice" class="offline-notice" hidden></p>
-      <button id="exportLocalButton" class="secondary-button" type="button" hidden>Exportar registros locais</button>
-      <div id="authForms">
-        <div class="auth-grid">
-          <form id="loginForm" class="auth-form">
-            <h3>Entrar</h3>
-            <label for="loginEmail">E-mail<input id="loginEmail" type="email" autocomplete="username" required maxlength="254"></label>
-            <label for="loginPassword">Senha<input id="loginPassword" type="password" autocomplete="current-password" required minlength="10" maxlength="128"></label>
-            <div class="auth-actions"><button class="auth-primary" type="submit">Entrar na conta</button><button id="showRegister" class="secondary-button" type="button">Criar conta</button></div>
-          </form>
-          <form id="registerForm" class="auth-form" hidden>
-            <h3>Criar conta</h3>
-            <label for="registerName">Seu nome<input id="registerName" type="text" autocomplete="name" required minlength="2" maxlength="60"></label>
-            <label for="registerEmail">E-mail<input id="registerEmail" type="email" autocomplete="email" required maxlength="254"></label>
-            <label for="registerPassword">Senha (mínimo 10 caracteres)<input id="registerPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="128"></label>
-            <div class="auth-actions"><button class="auth-primary" type="submit">Criar conta</button><button id="cancelRegister" class="secondary-button" type="button">Voltar</button></div>
-          </form>
+    <div id="configBanner" class="config-banner" hidden>
+      Configure <code>firebase-config.js</code> com o SDK Web do projeto <strong>pedidos-marketplace</strong>
+      (veja o README). Sem isso o app não autentica nem grava no Firestore.
+    </div>
+
+    <section id="authGate" class="panel auth-gate" aria-labelledby="authTitle">
+      <h2 id="authTitle">Entrar para continuar</h2>
+      <p id="authStatus" class="auth-status" role="status" aria-live="polite">Carregando autenticação…</p>
+      <p class="auth-status">Use e-mail/senha, Google ou telefone (SMS). Os lançamentos ficam só na sua conta no Firestore.</p>
+
+      <div class="auth-grid">
+        <form id="loginForm" class="auth-form">
+          <h3>E-mail e senha</h3>
+          <label for="loginEmail">E-mail<input id="loginEmail" type="email" autocomplete="username" required maxlength="254"></label>
+          <label for="loginPassword">Senha<input id="loginPassword" type="password" autocomplete="current-password" required minlength="6" maxlength="128"></label>
+          <div class="auth-actions">
+            <button class="auth-primary" type="submit">Entrar</button>
+            <button id="showRegister" class="secondary-button" type="button">Criar conta</button>
+          </div>
+        </form>
+
+        <form id="registerForm" class="auth-form" hidden>
+          <h3>Criar conta</h3>
+          <label for="registerName">Seu nome<input id="registerName" type="text" autocomplete="name" required minlength="2" maxlength="60"></label>
+          <label for="registerEmail">E-mail<input id="registerEmail" type="email" autocomplete="email" required maxlength="254"></label>
+          <label for="registerPassword">Senha (mín. 6)<input id="registerPassword" type="password" autocomplete="new-password" required minlength="6" maxlength="128"></label>
+          <div class="auth-actions">
+            <button class="auth-primary" type="submit">Criar conta</button>
+            <button id="cancelRegister" class="secondary-button" type="button">Voltar</button>
+          </div>
+        </form>
+
+        <div class="auth-form">
+          <h3>Outras formas</h3>
+          <button id="googleButton" class="auth-primary" type="button">Continuar com Google</button>
+          <div class="auth-divider">ou telefone</div>
+          <label for="phoneInput">Telefone (E.164, ex. +5511999998888)
+            <input id="phoneInput" type="tel" autocomplete="tel" placeholder="+55…" maxlength="20">
+          </label>
+          <div class="auth-actions">
+            <button id="phoneSendButton" class="secondary-button" type="button">Enviar SMS</button>
+          </div>
+          <label for="phoneCode" hidden id="phoneCodeLabel">Código SMS
+            <input id="phoneCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+          </label>
+          <div class="auth-actions">
+            <button id="phoneConfirmButton" class="auth-primary" type="button" hidden>Confirmar código</button>
+          </div>
+          <div id="recaptcha-container"></div>
         </div>
       </div>
-      <div id="accountWorkspace" class="account-workspace" hidden>
+    </section>
+
+    <div id="appRoot" hidden>
+      <div class="panel account-bar">
         <p id="accountIdentity" class="account-summary"></p>
-        <div id="teamChoice" class="team-tools" hidden>
-          <form id="createTeamForm" class="auth-form">
-            <h3>Criar uma equipe</h3>
-            <label for="teamName">Nome da equipe<input id="teamName" type="text" maxlength="60" placeholder="Equipe de empacotamento"></label>
-            <button class="auth-primary" type="submit">Criar equipe</button>
-          </form>
-          <form id="joinTeamForm" class="auth-form">
-            <h3>Entrar em uma equipe</h3>
-            <label for="teamCodeInput">Código de 6 caracteres<input id="teamCodeInput" type="text" inputmode="text" autocomplete="off" maxlength="6" pattern="[A-HJ-NP-Z2-9]{6}" aria-describedby="teamCodeHelp" required></label>
-            <span id="teamCodeHelp" class="account-status">Peça o código a quem criou a equipe.</span>
-            <button class="auth-primary" type="submit">Entrar na equipe</button>
-          </form>
-        </div>
-        <div id="teamInfo" hidden>
-          <p class="account-summary"><strong id="teamNameLabel"></strong> · Código de convite <span id="teamCodeLabel" class="team-code"></span></p>
-          <p id="presenceLabel" class="account-summary"></p>
-          <ul id="memberList" class="member-list" aria-label="Pessoas da equipe"></ul>
-        </div>
-        <div class="account-actions">
-          <button id="importLocalButton" class="secondary-button" type="button" hidden>Importar registros deste aparelho</button>
-          <label id="backupImportLabel" class="secondary-button" for="localBackupFile" hidden>Importar backup JSON</label>
-          <input id="localBackupFile" type="file" accept="application/json,.json" hidden>
-          <button id="logoutButton" class="secondary-button" type="button">Sair da conta</button>
+        <div class="toolbar-actions">
+          <button id="logoutButton" class="secondary-button" type="button">Sair</button>
         </div>
       </div>
-    </section>
+      <p id="syncNotice" class="offline-notice" hidden></p>
 
-    <section class="panel voice-panel" aria-labelledby="voiceTitle">
-      <div class="voice-copy">
-        <span id="voiceIndicator" class="voice-indicator" aria-hidden="true"></span>
-        <div>
-          <h2 id="voiceTitle" class="voice-label">Pronto para anotar</h2>
-          <p id="voiceStatus" class="voice-hint" role="status" aria-live="polite">Toque em Falar e diga, por exemplo: “Shopee 3”.</p>
-        </div>
-      </div>
-      <button id="speakButton" class="speak-button" type="button" aria-pressed="false">🎙️ Falar</button>
-    </section>
-
-    <section class="panel qr-panel" aria-labelledby="qrTitle">
-      <div class="section-heading" style="margin:0 0 12px">
-        <div><h2 id="qrTitle">Bipar pedido com QR Code</h2><p>Leia o código do pedido para adicionar +1 à loja escolhida.</p></div>
-      </div>
-      <div class="qr-controls">
-        <label class="qr-store-label" for="qrStore">Loja deste pedido
-          <select id="qrStore" class="filter-control">
-            <option value="Shopee">Shopee</option>
-            <option value="Shein">Shein</option>
-            <option value="Mercado Livre">Mercado Livre</option>
-            <option value="Kwai">Kwai</option>
-            <option value="TikTok">TikTok</option>
-            <option value="Tik Tok J&amp;T">Tik Tok J&amp;T</option>
-            <option value="Temu ClickVest">Temu ClickVest</option>
-            <option value="Kwai FreeVest">Kwai FreeVest</option>
-          </select>
-        </label>
-        <button id="qrToggle" class="qr-button" type="button" aria-pressed="false">▦ Abrir leitor QR</button>
-      </div>
-      <p id="qrStatus" class="qr-status" role="status" aria-live="polite">Escolha a loja e abra a câmera. Cada QR reconhecido registra um pedido.</p>
-      <div id="cameraWrap" class="camera-wrap">
-        <video id="qrVideo" playsinline muted aria-label="Imagem ao vivo da câmera para ler QR Codes"></video>
-      </div>
-    </section>
-
-    <section aria-labelledby="filterTitle">
-      <div class="section-heading">
-        <div><h2 id="filterTitle">Resumo por período</h2><p id="periodLabel">Totais de hoje</p></div>
-      </div>
-      <div class="panel filter-row">
-        <label class="filter-label" for="periodFilter">Mostrar
-          <select id="periodFilter" class="filter-control">
-            <option value="today">Hoje</option>
-            <option value="yesterday">Ontem</option>
-            <option value="week">Esta semana</option>
-            <option value="all">Todas as datas</option>
-            <option value="date">Data específica</option>
-          </select>
-        </label>
-        <label class="filter-label" for="specificDate">Data
-          <input id="specificDate" class="filter-control" type="date" aria-label="Escolher data específica">
-        </label>
-      </div>
-      <div class="totals-strip" aria-label="Totais de pedidos">
-        <div class="total-box"><span class="total-caption">No período selecionado</span><strong id="filteredTotal" class="total-number">0</strong></div>
-        <div class="total-box general"><span class="total-caption">Total geral · todos os tempos</span><strong id="allTimeTotal" class="total-number">0</strong></div>
-      </div>
-      <div id="storeGrid" class="store-grid" aria-label="Totais por loja"></div>
-    </section>
-
-    <section aria-labelledby="launchTitle">
-      <div class="section-heading">
-        <div><h2 id="launchTitle">Lançamentos</h2><p id="launchCount">0 registros neste período</p></div>
-      </div>
-      <div class="panel report-panel">
-        <div class="report-toolbar">
-          <p>Mais recentes primeiro</p>
-          <div class="toolbar-actions">
-            <button id="undoButton" class="danger-button" type="button">↶ Desfazer último</button>
-            <button id="pdfButton" class="secondary-button" type="button">Baixar PDF</button>
-            <button id="printButton" class="secondary-button" type="button">Imprimir</button>
+      <section class="panel voice-panel" aria-labelledby="voiceTitle">
+        <div class="voice-copy">
+          <span id="voiceIndicator" class="voice-indicator" aria-hidden="true"></span>
+          <div>
+            <h2 id="voiceTitle" class="voice-label">Pronto para anotar</h2>
+            <p id="voiceStatus" class="voice-hint" role="status" aria-live="polite">Toque em Falar e diga, por exemplo: “Shopee 3”.</p>
           </div>
         </div>
-        <ul id="launchList" class="launch-list" aria-label="Lista de lançamentos"></ul>
-        <div id="emptyState" class="empty-state" hidden>Nenhum lançamento para este período.</div>
-      </div>
-    </section>
-    <p id="dataModeFooter" class="subtitle" style="margin:16px 2px 0">Seus registros locais ficam somente neste aparelho.</p>
+        <button id="speakButton" class="speak-button" type="button" aria-pressed="false">Falar</button>
+      </section>
+
+      <section class="panel qr-panel" aria-labelledby="qrTitle">
+        <div class="section-heading" style="margin:0 0 12px">
+          <div><h2 id="qrTitle">Bipar pedido com QR Code</h2><p>Leia o código do pedido para adicionar +1 à loja escolhida.</p></div>
+        </div>
+        <div class="qr-controls">
+          <label class="qr-store-label" for="qrStore">Loja deste pedido
+            <select id="qrStore" class="filter-control"></select>
+          </label>
+          <button id="qrToggle" class="qr-button" type="button" aria-pressed="false">Abrir leitor QR</button>
+        </div>
+        <p id="qrStatus" class="qr-status" role="status" aria-live="polite">Escolha a loja e abra a câmera. Cada QR reconhecido registra um pedido.</p>
+        <div id="cameraWrap" class="camera-wrap">
+          <video id="qrVideo" playsinline muted aria-label="Imagem ao vivo da câmera para ler QR Codes"></video>
+        </div>
+      </section>
+
+      <section aria-labelledby="filterTitle">
+        <div class="section-heading">
+          <div><h2 id="filterTitle">Resumo por período</h2><p id="periodLabel">Totais de hoje</p></div>
+        </div>
+        <div class="panel filter-row">
+          <label class="filter-label" for="periodFilter">Mostrar
+            <select id="periodFilter" class="filter-control">
+              <option value="today">Hoje</option>
+              <option value="yesterday">Ontem</option>
+              <option value="week">Esta semana</option>
+              <option value="all">Todas as datas</option>
+              <option value="date">Data específica</option>
+            </select>
+          </label>
+          <label class="filter-label" for="specificDate">Data
+            <input id="specificDate" class="filter-control" type="date" aria-label="Escolher data específica">
+          </label>
+        </div>
+        <div class="totals-strip" aria-label="Totais de pedidos">
+          <div class="total-box"><span class="total-caption">No período selecionado</span><strong id="filteredTotal" class="total-number">0</strong></div>
+          <div class="total-box general"><span class="total-caption">Total geral · todos os tempos</span><strong id="allTimeTotal" class="total-number">0</strong></div>
+        </div>
+        <div id="storeGrid" class="store-grid" aria-label="Totais por loja"></div>
+      </section>
+
+      <section aria-labelledby="launchTitle">
+        <div class="section-heading">
+          <div><h2 id="launchTitle">Lançamentos</h2><p id="launchCount">0 registros neste período</p></div>
+        </div>
+        <div class="panel report-panel">
+          <div class="report-toolbar">
+            <p>Mais recentes primeiro · Firestore</p>
+            <div class="toolbar-actions">
+              <button id="undoButton" class="danger-button" type="button">Desfazer último</button>
+              <button id="pdfButton" class="secondary-button" type="button">Baixar PDF</button>
+              <button id="printButton" class="secondary-button" type="button">Imprimir</button>
+            </div>
+          </div>
+          <ul id="launchList" class="launch-list" aria-label="Lista de lançamentos"></ul>
+          <div id="emptyState" class="empty-state" hidden>Nenhum lançamento para este período.</div>
+        </div>
+      </section>
+      <p class="subtitle" style="margin:16px 2px 0">Fonte da verdade: Firestore (<code>users/{uid}/lancamentos</code>). Cache local só para resiliência offline.</p>
+    </div>
   </main>
 
   <section id="printReport" class="print-report" aria-label="Relatório de pedidos para impressão"></section>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script>
+  <script src="./firebase-config.js"></script>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import {
+      getAuth,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      GoogleAuthProvider,
+      RecaptchaVerifier,
+      signInWithPhoneNumber,
+      updateProfile,
+      signOut
+    } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp,
+      Timestamp
+    } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+
     'use strict';
-    const STORES = ['Shopee', 'Shein', 'Mercado Livre', 'Kwai', 'TikTok', 'Tik Tok J&T', 'Temu ClickVest', 'Kwai FreeVest'];
-    const STORAGE_KEY = 'controle-pedidos-entregas-v1';
+
+    const STORES = ['Shopee', 'Shein', 'Mercado Livre', 'Kwai', 'TikTok'];
+    const STORAGE_KEY = 'controle-pedidos-entregas-firebase-v1';
+    const THEME_KEY = 'controle-pedidos-theme';
     const recognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const configBanner = document.getElementById('configBanner');
+    const authGate = document.getElementById('authGate');
+    const appRoot = document.getElementById('appRoot');
+    const authStatus = document.getElementById('authStatus');
     const storeGrid = document.getElementById('storeGrid');
     const launchList = document.getElementById('launchList');
     const voiceTitle = document.getElementById('voiceTitle');
@@ -312,13 +406,11 @@
     const periodFilter = document.getElementById('periodFilter');
     const specificDate = document.getElementById('specificDate');
     const toast = document.getElementById('toast');
-    let launches = loadLaunches();
+    const syncNotice = document.getElementById('syncNotice');
+
+    let launches = [];
     let currentUser = null;
-    let currentTeam = null;
-    let teamMembers = [];
-    let remoteMode = false;
-    let apiEnabled = false;
-    let teamEvents = null;
+    let unsubscribeLaunches = null;
     let recognition = null;
     let isListening = false;
     let toastTimer;
@@ -329,381 +421,100 @@
     let qrStarting = false;
     let lastQrValue = '';
     let lastQrDetectedAt = 0;
+    let confirmationResult = null;
+    let recaptchaVerifier = null;
+    let firebaseReady = false;
+    let auth = null;
+    let db = null;
 
-    function loadLaunches() {
+    function isConfigReady(config) {
+      if (!config || typeof config !== 'object') return false;
+      const required = ['apiKey', 'authDomain', 'projectId', 'appId'];
+      return required.every(key => {
+        const value = String(config[key] || '');
+        return value && !value.startsWith('YOUR_');
+      });
+    }
+
+    function applyTheme(theme) {
+      const dark = theme === 'dark';
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      document.getElementById('themeColorMeta').content = dark ? '#0f141d' : '#f5f7fb';
+      const button = document.getElementById('themeButton');
+      button.textContent = dark ? 'Tema claro' : 'Tema escuro';
+      button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (_) { /* ignore */ }
+    }
+
+    (function initTheme() {
+      let theme = 'light';
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        theme = localStorage.getItem(THEME_KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch (_) { /* ignore */ }
+      applyTheme(theme === 'dark' ? 'dark' : 'light');
+    })();
+
+    document.getElementById('themeButton').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    function fillStoreSelect() {
+      const select = document.getElementById('qrStore');
+      select.replaceChildren();
+      STORES.forEach(store => {
+        const option = document.createElement('option');
+        option.value = store;
+        option.textContent = store;
+        select.appendChild(option);
+      });
+    }
+    fillStoreSelect();
+
+    function cacheKey(uid) {
+      return STORAGE_KEY + ':' + uid;
+    }
+
+    function loadCachedLaunches(uid) {
+      try {
+        const raw = localStorage.getItem(cacheKey(uid));
         if (!raw) return [];
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) throw new Error('Formato inválido');
-        return parsed.filter(item => item && typeof item.id === 'string' && STORES.includes(item.store) &&
-          Number.isInteger(item.quantity) && item.quantity >= 1 && item.quantity <= 999 &&
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(item => item && typeof item.id === 'string' && STORES.includes(item.loja) &&
+          Number.isInteger(item.quantidade) && item.quantidade >= 1 && item.quantidade <= 999 &&
           typeof item.createdAt === 'string' && Number.isFinite(Date.parse(item.createdAt)) &&
-          (item.origin === 'voz' || item.origin === 'manual' || item.origin === 'qr'));
-      } catch (error) {
-        setTimeout(() => showToast('Não foi possível ler os dados salvos. Os novos registros poderão ser gravados normalmente.'), 0);
+          (item.origem === 'voz' || item.origem === 'manual' || item.origem === 'qr'));
+      } catch (_) {
         return [];
       }
     }
 
-    async function apiRequest(path, options) {
-      const request = options || {};
-      const headers = {};
-      const init = { method: request.method || 'GET', credentials: 'same-origin', headers };
-      if (request.body !== undefined) {
-        headers['Content-Type'] = 'application/json';
-        init.body = JSON.stringify(request.body);
-      }
-      const response = await fetch(path, init);
-      let payload;
+    function saveCache(uid, items) {
       try {
-        payload = await response.json();
-      } catch (error) {
-        throw new Error('A API retornou uma resposta inválida.');
-      }
-      if (!response.ok) {
-        const apiError = new Error(payload.error || 'Não foi possível concluir a operação.');
-        apiError.status = response.status;
-        throw apiError;
-      }
-      return payload;
-    }
-
-    function setApiStatus(message) {
-      document.getElementById('apiStatus').textContent = message;
-    }
-
-    function migrationStorageKey() {
-      return currentTeam ? 'controle-pedidos-migration-' + currentTeam.id : '';
-    }
-
-    function hasPendingLocalImport() {
-      if (!currentTeam) return false;
-      try {
-        return loadLaunches().length > 0 && !localStorage.getItem(migrationStorageKey() + '-done');
-      } catch (error) {
-        return false;
+        localStorage.setItem(cacheKey(uid), JSON.stringify(items));
+      } catch (_) {
+        // Cache opcional.
       }
     }
 
-    function renderAccount() {
-      const authForms = document.getElementById('authForms');
-      const workspace = document.getElementById('accountWorkspace');
-      const teamChoice = document.getElementById('teamChoice');
-      const teamInfo = document.getElementById('teamInfo');
-      const notice = document.getElementById('accountNotice');
-      authForms.hidden = !apiEnabled || Boolean(currentUser);
-      workspace.hidden = !apiEnabled || !currentUser;
-      notice.hidden = !notice.textContent;
-      const localItems = loadLaunches();
-      document.getElementById('exportLocalButton').hidden = location.protocol !== 'file:' || localItems.length === 0;
-      document.getElementById('accountIdentity').textContent = currentUser
-        ? 'Conectado como ' + currentUser.displayName + ' · ' + currentUser.email
-        : '';
-      teamChoice.hidden = Boolean(currentTeam);
-      teamInfo.hidden = !currentTeam;
-      const importButton = document.getElementById('importLocalButton');
-      importButton.hidden = !hasPendingLocalImport();
-      if (importButton.hidden === false) {
-        importButton.textContent = 'Importar ' + localItems.length + ' registro(s) deste aparelho';
-      }
-      document.getElementById('backupImportLabel').hidden = !currentTeam;
-      if (currentTeam) {
-        document.getElementById('teamNameLabel').textContent = currentTeam.name;
-        document.getElementById('teamCodeLabel').textContent = currentTeam.code;
-      }
-      const onlineCount = teamMembers.filter(member => member.online).length;
-      document.getElementById('presenceLabel').textContent = teamMembers.length + ' pessoa(s) na equipe · ' + onlineCount + ' online agora';
-      const memberList = document.getElementById('memberList');
-      memberList.replaceChildren();
-      teamMembers.forEach(member => {
-        const item = document.createElement('li');
-        item.className = member.online ? 'online' : '';
-        item.textContent = member.displayName + (member.id === (currentUser && currentUser.id) ? ' (você)' : '') + ' · ' + (member.online ? 'online' : 'offline');
-        memberList.appendChild(item);
-      });
-      document.getElementById('dataModeFooter').textContent = remoteMode
-        ? 'Pedidos sincronizados com a equipe neste servidor.'
-        : 'Seus registros locais ficam somente neste aparelho.';
+    function createdAtToIso(value) {
+      if (!value) return new Date().toISOString();
+      if (typeof value === 'string') return value;
+      if (value instanceof Timestamp) return value.toDate().toISOString();
+      if (typeof value.toDate === 'function') return value.toDate().toISOString();
+      if (typeof value.seconds === 'number') return new Date(value.seconds * 1000).toISOString();
+      return new Date().toISOString();
     }
 
-    function applyTeamSnapshot(snapshot) {
-      if (!snapshot || !Array.isArray(snapshot.orders)) return;
-      currentTeam = Object.assign({}, currentTeam || {}, snapshot.team || {});
-      teamMembers = Array.isArray(snapshot.members) ? snapshot.members : [];
-      launches = snapshot.orders;
-      remoteMode = Boolean(currentUser && currentTeam);
-      renderAccount();
-      render();
-    }
-
-    function openTeamEvents() {
-      if (teamEvents) teamEvents.close();
-      if (!remoteMode) return;
-      teamEvents = new EventSource('/api/events');
-      teamEvents.addEventListener('snapshot', event => {
-        try {
-          applyTeamSnapshot(JSON.parse(event.data));
-          setApiStatus('Sincronização ao vivo conectada.');
-        } catch (error) {
-          setApiStatus('Chegou uma atualização inválida do servidor. Recarregue o app.');
-        }
-      });
-      teamEvents.onopen = () => setApiStatus('Sincronização ao vivo conectada.');
-      teamEvents.onerror = () => setApiStatus('Conexão ao vivo interrompida; tentando reconectar…');
-    }
-
-    async function refreshTeamSnapshot() {
-      if (!remoteMode) return;
-      applyTeamSnapshot(await apiRequest('/api/team'));
-    }
-
-    async function initializeAccount() {
-      if (location.protocol === 'file:') {
-        apiEnabled = false;
-        setApiStatus('Para contas compartilhadas, abra o app pelo servidor da API.');
-        document.getElementById('accountNotice').textContent = 'Este arquivo aberto diretamente funciona no modo local. Rode `npm start` e abra http://localhost:3000 para entrar ou criar uma equipe. Exporte seus registros abaixo antes de mudar de endereço para poder importá-los na equipe.';
-        renderAccount();
-        return;
-      }
-      try {
-        await apiRequest('/api/health');
-        apiEnabled = true;
-        setApiStatus('API conectada. Entre ou crie sua conta para sincronizar pedidos.');
-        renderAccount();
-        try {
-          const result = await apiRequest('/api/me');
-          currentUser = result.user;
-          currentTeam = result.team;
-          if (currentTeam) {
-            remoteMode = true;
-            await refreshTeamSnapshot();
-            openTeamEvents();
-          } else {
-            launches = loadLaunches();
-            render();
-          }
-          renderAccount();
-          setApiStatus(currentTeam ? 'Conectado à equipe.' : 'Conta conectada. Crie ou entre em uma equipe.');
-        } catch (error) {
-          if (error.status !== 401) throw error;
-          setApiStatus('API pronta. Entre ou crie uma conta para começar.');
-        }
-      } catch (error) {
-        apiEnabled = false;
-        setApiStatus('Não foi possível conectar à API.');
-        document.getElementById('accountNotice').textContent = error.message + ' Confira se o servidor está iniciado e se você abriu o endereço correto.';
-        renderAccount();
-      }
-    }
-
-    async function connectAccount(result) {
-      currentUser = result.user;
-      currentTeam = result.team;
-      teamMembers = [];
-      remoteMode = Boolean(currentTeam);
-      if (teamEvents) teamEvents.close();
-      teamEvents = null;
-      if (remoteMode) {
-        await refreshTeamSnapshot();
-        openTeamEvents();
-      } else {
-        launches = loadLaunches();
-        render();
-      }
-      renderAccount();
-      setApiStatus(currentTeam ? 'Conectado à equipe.' : 'Conta conectada. Crie ou entre em uma equipe.');
-    }
-
-    async function importOrderItems(items, migrationId, markLocalDone) {
-      if (!currentTeam) return;
-      if (!items.length) {
-        showToast('Não há registros locais para importar.');
-        renderAccount();
-        return;
-      }
-      const key = migrationStorageKey();
-      try {
-        const result = await apiRequest('/api/orders/import', {
-          method: 'POST',
-          body: { migrationId, items: items.map(item => ({ store: item.store, quantity: item.quantity, createdAt: item.createdAt, origin: item.origin })) }
-        });
-        if (markLocalDone) localStorage.setItem(key + '-done', 'true');
-        await refreshTeamSnapshot();
-        renderAccount();
-        showToast(result.alreadyImported ? 'Esses registros já tinham sido importados.' : result.imported + ' registro(s) importado(s) para a equipe.');
-      } catch (error) {
-        showToast('A importação não terminou: ' + error.message);
-      }
-    }
-
-    async function importLocalOrders() {
-      if (!currentTeam) return;
-      const items = loadLaunches();
-      if (!items.length) {
-        renderAccount();
-        return;
-      }
-      const key = migrationStorageKey();
-      let migrationId = localStorage.getItem(key);
-      if (!migrationId) {
-        migrationId = makeId();
-        localStorage.setItem(key, migrationId);
-      }
-      await importOrderItems(items, migrationId, true);
-    }
-
-    document.getElementById('exportLocalButton').addEventListener('click', () => {
-      const backup = {
-        format: 'controle-pedidos-backup-v1',
-        backupId: makeId(),
-        exportedAt: new Date().toISOString(),
-        launches: loadLaunches()
+    function mapDoc(id, data) {
+      return {
+        id,
+        loja: data.loja,
+        quantidade: data.quantidade,
+        createdAt: createdAtToIso(data.createdAt),
+        origem: data.origem
       };
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-      const link = document.createElement('a');
-      const objectUrl = URL.createObjectURL(blob);
-      link.href = objectUrl;
-      link.download = 'controle-pedidos-backup.json';
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-      showToast('Backup baixado neste aparelho. Importe-o na equipe depois de entrar no servidor.');
-    });
-
-    document.getElementById('localBackupFile').addEventListener('change', async event => {
-      const input = event.currentTarget;
-      const file = input.files && input.files[0];
-      if (!file || !currentTeam) return;
-      try {
-        const backup = JSON.parse(await file.text());
-        if (backup.format !== 'controle-pedidos-backup-v1' || !Array.isArray(backup.launches) ||
-          backup.launches.length > 10_000 ||
-          !backup.launches.every(item => item && STORES.includes(item.store) &&
-            Number.isInteger(item.quantity) && item.quantity >= 1 && item.quantity <= 999 &&
-            (item.origin === 'voz' || item.origin === 'manual' || item.origin === 'qr') &&
-            typeof item.createdAt === 'string' && Number.isFinite(Date.parse(item.createdAt)))) {
-          throw new Error('O arquivo não é um backup válido deste app.');
-        }
-        const migrationId = String(backup.backupId || makeId()) + '-' + currentTeam.id;
-        await importOrderItems(backup.launches, migrationId);
-      } catch (error) {
-        showToast('Não foi possível importar o backup: ' + error.message);
-      } finally {
-        input.value = '';
-      }
-    });
-
-    async function submitAuth(path, body) {
-      try {
-        await connectAccount(await apiRequest(path, { method: 'POST', body }));
-        showToast(currentTeam ? 'Você entrou na equipe.' : 'Conta conectada.');
-        document.getElementById('loginForm').reset();
-        document.getElementById('registerForm').reset();
-        document.getElementById('registerForm').hidden = true;
-        document.getElementById('showRegister').hidden = false;
-      } catch (error) {
-        showToast(error.message);
-      }
-    }
-
-    document.getElementById('showRegister').addEventListener('click', () => {
-      document.getElementById('registerForm').hidden = false;
-      document.getElementById('showRegister').hidden = true;
-    });
-    document.getElementById('cancelRegister').addEventListener('click', () => {
-      document.getElementById('registerForm').hidden = true;
-      document.getElementById('showRegister').hidden = false;
-    });
-    document.getElementById('teamCodeInput').addEventListener('input', event => {
-      event.currentTarget.value = event.currentTarget.value.toUpperCase();
-    });
-    document.getElementById('loginForm').addEventListener('submit', event => {
-      event.preventDefault();
-      void submitAuth('/api/auth/login', {
-        email: document.getElementById('loginEmail').value,
-        password: document.getElementById('loginPassword').value
-      });
-    });
-    document.getElementById('registerForm').addEventListener('submit', event => {
-      event.preventDefault();
-      void submitAuth('/api/auth/register', {
-        displayName: document.getElementById('registerName').value,
-        email: document.getElementById('registerEmail').value,
-        password: document.getElementById('registerPassword').value
-      });
-    });
-    document.getElementById('createTeamForm').addEventListener('submit', async event => {
-      event.preventDefault();
-      const button = event.currentTarget.querySelector('button[type="submit"]');
-      button.disabled = true;
-      try {
-        const result = await apiRequest('/api/teams', {
-          method: 'POST',
-          body: { name: document.getElementById('teamName').value }
-        });
-        currentTeam = result.team;
-        remoteMode = true;
-        applyTeamSnapshot(result.snapshot);
-        openTeamEvents();
-        document.getElementById('teamName').value = '';
-        await importLocalOrders();
-      } catch (error) {
-        showToast(error.message);
-      } finally {
-        button.disabled = false;
-      }
-    });
-    document.getElementById('joinTeamForm').addEventListener('submit', async event => {
-      event.preventDefault();
-      const button = event.currentTarget.querySelector('button[type="submit"]');
-      button.disabled = true;
-      try {
-        const result = await apiRequest('/api/teams/join', {
-          method: 'POST',
-          body: { code: document.getElementById('teamCodeInput').value }
-        });
-        currentTeam = result.team;
-        remoteMode = true;
-        applyTeamSnapshot(result.snapshot);
-        openTeamEvents();
-        document.getElementById('teamCodeInput').value = '';
-        showToast('Você entrou na equipe.');
-      } catch (error) {
-        showToast(error.message);
-      } finally {
-        button.disabled = false;
-      }
-    });
-    document.getElementById('importLocalButton').addEventListener('click', () => { void importLocalOrders(); });
-    document.getElementById('logoutButton').addEventListener('click', async () => {
-      try {
-        if (teamEvents) teamEvents.close();
-        teamEvents = null;
-        await apiRequest('/api/auth/logout', { method: 'POST', body: {} });
-        currentUser = null;
-        currentTeam = null;
-        teamMembers = [];
-        remoteMode = false;
-        launches = loadLaunches();
-        renderAccount();
-        render();
-        setApiStatus('Você saiu. Os registros locais continuam neste aparelho.');
-      } catch (error) {
-        showToast('Não foi possível sair da conta: ' + error.message);
-      }
-    });
-
-    function persistLaunch(item) {
-      launches.push(item);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(launches));
-      } catch (error) {
-        launches.pop();
-        showToast('Não foi possível salvar. Verifique o espaço disponível no aparelho.');
-        return false;
-      }
-      render();
-      return true;
     }
 
     function makeId() {
@@ -720,8 +531,10 @@
     }
 
     function formatDateTime(value) {
-      const date = new Date(value);
-      return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(date);
+      return new Intl.DateTimeFormat('pt-BR', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }).format(new Date(value));
     }
 
     function formatTime(value) {
@@ -735,25 +548,37 @@
       if (selected === 'date') {
         const key = specificDate.value;
         if (!key) return { label: 'Escolha uma data', matches: () => false };
-        return { label: 'Data: ' + new Intl.DateTimeFormat('pt-BR').format(new Date(key + 'T12:00:00')), matches: item => localDateKey(new Date(item.createdAt)) === key };
+        return {
+          label: 'Data: ' + new Intl.DateTimeFormat('pt-BR').format(new Date(key + 'T12:00:00')),
+          matches: item => localDateKey(new Date(item.createdAt)) === key
+        };
       }
       if (selected === 'yesterday') {
         const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
         const key = localDateKey(yesterday);
-        return { label: 'Ontem · ' + new Intl.DateTimeFormat('pt-BR').format(yesterday), matches: item => localDateKey(new Date(item.createdAt)) === key };
+        return {
+          label: 'Ontem · ' + new Intl.DateTimeFormat('pt-BR').format(yesterday),
+          matches: item => localDateKey(new Date(item.createdAt)) === key
+        };
       }
       if (selected === 'week') {
         const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
         const nextMonday = new Date(monday);
         nextMonday.setDate(monday.getDate() + 7);
-        return { label: 'Esta semana · desde ' + new Intl.DateTimeFormat('pt-BR').format(monday), matches: item => {
-          const date = new Date(item.createdAt);
-          return date >= monday && date < nextMonday;
-        } };
+        return {
+          label: 'Esta semana · desde ' + new Intl.DateTimeFormat('pt-BR').format(monday),
+          matches: item => {
+            const date = new Date(item.createdAt);
+            return date >= monday && date < nextMonday;
+          }
+        };
       }
       const key = localDateKey(now);
-      return { label: 'Hoje · ' + new Intl.DateTimeFormat('pt-BR').format(now), matches: item => localDateKey(new Date(item.createdAt)) === key };
+      return {
+        label: 'Hoje · ' + new Intl.DateTimeFormat('pt-BR').format(now),
+        matches: item => localDateKey(new Date(item.createdAt)) === key
+      };
     }
 
     function getFilteredLaunches() {
@@ -761,24 +586,90 @@
       return launches.filter(period.matches).slice().sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
     }
 
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('visible');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 3200);
+    }
+
+    function speak(message) {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(message);
+      utterance.lang = 'pt-BR';
+      utterance.rate = 1;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function setVoiceStatus(state, title, message) {
+      voiceTitle.textContent = title;
+      voiceStatus.textContent = message;
+      voiceIndicator.className = 'voice-indicator' + (state ? ' ' + state : '');
+    }
+
+    function setAuthStatus(message) {
+      authStatus.textContent = message;
+    }
+
+    function setSyncNotice(message, visible) {
+      syncNotice.textContent = message || '';
+      syncNotice.hidden = !visible;
+    }
+
+    function authErrorMessage(error) {
+      const code = error && error.code;
+      const map = {
+        'auth/invalid-email': 'E-mail inválido.',
+        'auth/user-disabled': 'Esta conta foi desativada.',
+        'auth/user-not-found': 'Conta não encontrada.',
+        'auth/wrong-password': 'Senha incorreta.',
+        'auth/invalid-credential': 'E-mail ou senha incorretos.',
+        'auth/email-already-in-use': 'Este e-mail já está em uso.',
+        'auth/weak-password': 'Use uma senha com pelo menos 6 caracteres.',
+        'auth/popup-closed-by-user': 'Janela do Google foi fechada.',
+        'auth/popup-blocked': 'O navegador bloqueou o pop-up do Google. Tente novamente ou use redirecionamento.',
+        'auth/operation-not-allowed': 'Este provedor ainda não está habilitado no Firebase Console.',
+        'auth/invalid-phone-number': 'Telefone inválido. Use o formato internacional (+55…).',
+        'auth/missing-phone-number': 'Informe o telefone.',
+        'auth/too-many-requests': 'Muitas tentativas. Aguarde um pouco e tente de novo.',
+        'auth/code-expired': 'Código SMS expirado. Peça outro.',
+        'auth/invalid-verification-code': 'Código SMS inválido.',
+        'auth/captcha-check-failed': 'Falha no reCAPTCHA. Recarregue a página e tente novamente.',
+        'auth/network-request-failed': 'Falha de rede. Verifique a conexão.'
+      };
+      return map[code] || (error && error.message) || 'Não foi possível autenticar.';
+    }
+
     function renderStores(filtered) {
       const totals = Object.fromEntries(STORES.map(store => [store, 0]));
       const latest = {};
       filtered.forEach(item => {
-        totals[item.store] += item.quantity;
-        if (!latest[item.store] || Date.parse(item.createdAt) > Date.parse(latest[item.store])) latest[item.store] = item.createdAt;
+        totals[item.loja] += item.quantidade;
+        if (!latest[item.loja] || Date.parse(item.createdAt) > Date.parse(latest[item.loja])) {
+          latest[item.loja] = item.createdAt;
+        }
       });
       storeGrid.replaceChildren();
       STORES.forEach((store, index) => {
         const card = document.createElement('article');
         card.className = 'panel store-card';
-        card.innerHTML = '<div class="store-top"><h3 class="store-name"></h3><div class="store-total"><strong></strong><span>no período</span></div></div>' +
-          '<p class="last-time"></p><div class="quick-actions"><button class="action-button primary" type="button" data-add="1">+1 pedido</button><button class="action-button" type="button" data-add="5">+5 pedidos</button></div>' +
-          '<form class="custom-row"><label class="sr-only" for="custom-' + index + '">Quantidade para ' + store + '</label><input id="custom-' + index + '" type="number" min="1" max="999" step="1" inputmode="numeric" placeholder="Qtd. (1–999)" aria-label="Quantidade personalizada para ' + store + '"><button class="action-button" type="submit">Adicionar</button></form>';
+        card.innerHTML =
+          '<div class="store-top"><h3 class="store-name"></h3><div class="store-total"><strong></strong><span>no período</span></div></div>' +
+          '<p class="last-time"></p><div class="quick-actions">' +
+          '<button class="action-button primary" type="button" data-add="1">+1 pedido</button>' +
+          '<button class="action-button" type="button" data-add="5">+5 pedidos</button></div>' +
+          '<form class="custom-row"><label class="sr-only" for="custom-' + index + '">Quantidade para ' + store + '</label>' +
+          '<input id="custom-' + index + '" type="number" min="1" max="999" step="1" inputmode="numeric" placeholder="Qtd. (1–999)" aria-label="Quantidade personalizada para ' + store + '">' +
+          '<button class="action-button" type="submit">Adicionar</button></form>';
         card.querySelector('.store-name').textContent = store;
         card.querySelector('.store-total strong').textContent = totals[store];
-        card.querySelector('.last-time').textContent = latest[store] ? 'Último no período: ' + formatTime(latest[store]) : 'Sem pedidos no período';
-        card.querySelectorAll('[data-add]').forEach(button => button.addEventListener('click', () => addLaunch(store, Number(button.dataset.add), 'manual')));
+        card.querySelector('.last-time').textContent = latest[store]
+          ? 'Último no período: ' + formatTime(latest[store])
+          : 'Sem pedidos no período';
+        card.querySelectorAll('[data-add]').forEach(button => {
+          button.addEventListener('click', () => addLaunch(store, Number(button.dataset.add), 'manual'));
+        });
         card.querySelector('form').addEventListener('submit', event => {
           event.preventDefault();
           const input = card.querySelector('input');
@@ -799,28 +690,29 @@
     function renderLaunches(filtered) {
       launchList.replaceChildren();
       document.getElementById('emptyState').hidden = filtered.length !== 0;
-      document.getElementById('launchCount').textContent = filtered.length + (filtered.length === 1 ? ' registro neste período' : ' registros neste período');
+      document.getElementById('launchCount').textContent =
+        filtered.length + (filtered.length === 1 ? ' registro neste período' : ' registros neste período');
       filtered.forEach(item => {
         const li = document.createElement('li');
         li.className = 'launch-item';
         const details = document.createElement('div');
         const store = document.createElement('p');
         store.className = 'launch-store';
-        store.textContent = item.store;
+        store.textContent = item.loja;
         const meta = document.createElement('p');
         meta.className = 'launch-meta';
-        meta.textContent = formatDateTime(item.createdAt) + ' · ' + (item.origin === 'voz' ? 'Voz' : item.origin === 'qr' ? 'QR Code' : 'Manual') +
-          (item.userName ? ' · por ' + item.userName : '');
+        meta.textContent = formatDateTime(item.createdAt) + ' · ' +
+          (item.origem === 'voz' ? 'Voz' : item.origem === 'qr' ? 'QR Code' : 'Manual');
         details.append(store, meta);
         const trailing = document.createElement('div');
         trailing.className = 'launch-trailing';
         const quantity = document.createElement('span');
         quantity.className = 'launch-qty';
-        quantity.textContent = '+' + item.quantity;
+        quantity.textContent = '+' + item.quantidade;
         const remove = document.createElement('button');
         remove.className = 'delete-button';
         remove.type = 'button';
-        remove.setAttribute('aria-label', 'Excluir lançamento de ' + item.store + ', quantidade ' + item.quantity + ', ' + formatDateTime(item.createdAt));
+        remove.setAttribute('aria-label', 'Excluir lançamento de ' + item.loja + ', quantidade ' + item.quantidade + ', ' + formatDateTime(item.createdAt));
         remove.title = 'Excluir lançamento';
         remove.textContent = '×';
         remove.addEventListener('click', () => deleteLaunch(item.id));
@@ -833,7 +725,7 @@
     function renderPrintReport(filtered) {
       const period = getPeriod();
       const totals = Object.fromEntries(STORES.map(store => [store, 0]));
-      filtered.forEach(item => { totals[item.store] += item.quantity; });
+      filtered.forEach(item => { totals[item.loja] += item.quantidade; });
       const total = Object.values(totals).reduce((sum, quantity) => sum + quantity, 0);
       const report = document.getElementById('printReport');
       report.replaceChildren();
@@ -863,16 +755,16 @@
       detailHeading.textContent = 'Lançamentos detalhados';
       report.appendChild(detailHeading);
       const detailTable = document.createElement('table');
-      detailTable.innerHTML = '<thead><tr><th>Loja</th><th>Quantidade</th><th>Data</th><th>Hora</th><th>Quem lançou</th></tr></thead>';
+      detailTable.innerHTML = '<thead><tr><th>Loja</th><th>Quantidade</th><th>Data</th><th>Hora</th><th>Origem</th></tr></thead>';
       const body = document.createElement('tbody');
       filtered.forEach(item => {
         const date = new Date(item.createdAt);
         const row = body.insertRow();
-        row.insertCell().textContent = item.store;
-        row.insertCell().textContent = String(item.quantity);
+        row.insertCell().textContent = item.loja;
+        row.insertCell().textContent = String(item.quantidade);
         row.insertCell().textContent = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date);
         row.insertCell().textContent = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(date);
-        row.insertCell().textContent = item.userName || '—';
+        row.insertCell().textContent = item.origem;
       });
       if (!filtered.length) {
         const row = body.insertRow();
@@ -886,8 +778,8 @@
 
     function render() {
       const filtered = getFilteredLaunches();
-      const totalFiltered = filtered.reduce((sum, item) => sum + item.quantity, 0);
-      const totalAll = launches.reduce((sum, item) => sum + item.quantity, 0);
+      const totalFiltered = filtered.reduce((sum, item) => sum + item.quantidade, 0);
+      const totalAll = launches.reduce((sum, item) => sum + item.quantidade, 0);
       document.getElementById('filteredTotal').textContent = totalFiltered;
       document.getElementById('allTimeTotal').textContent = totalAll;
       document.getElementById('periodLabel').textContent = getPeriod().label;
@@ -897,88 +789,128 @@
       document.getElementById('undoButton').disabled = launches.length === 0;
     }
 
-    async function addLaunch(store, quantity, origin) {
-      if (!STORES.includes(store) || !Number.isInteger(quantity) || quantity < 1 || quantity > 999) {
+    function stopLaunchesListener() {
+      if (unsubscribeLaunches) {
+        unsubscribeLaunches();
+        unsubscribeLaunches = null;
+      }
+    }
+
+    function startLaunchesListener(uid) {
+      stopLaunchesListener();
+      launches = loadCachedLaunches(uid);
+      render();
+      const q = query(collection(db, 'users', uid, 'lancamentos'), orderBy('createdAt', 'desc'));
+      unsubscribeLaunches = onSnapshot(q, snapshot => {
+        launches = snapshot.docs.map(docSnap => mapDoc(docSnap.id, docSnap.data()));
+        saveCache(uid, launches);
+        setSyncNotice('', false);
+        render();
+      }, error => {
+        setSyncNotice('Firestore offline ou sem permissão: ' + error.message + ' Usando cache local se disponível.', true);
+        showToast('Não foi possível sincronizar com o Firestore.');
+      });
+    }
+
+    function showSignedIn(user) {
+      currentUser = user;
+      authGate.hidden = true;
+      appRoot.hidden = false;
+      const label = user.displayName || user.email || user.phoneNumber || user.uid;
+      document.getElementById('accountIdentity').textContent = 'Conectado como ' + label;
+      startLaunchesListener(user.uid);
+    }
+
+    function showSignedOut() {
+      currentUser = null;
+      stopLaunchesListener();
+      launches = [];
+      authGate.hidden = false;
+      appRoot.hidden = true;
+      setAuthStatus(firebaseReady
+        ? 'Entre com e-mail, Google ou telefone para usar o app.'
+        : 'Configure o Firebase antes de entrar.');
+      render();
+    }
+
+    async function addLaunch(loja, quantidade, origem) {
+      if (!currentUser) {
+        showToast('Faça login para registrar pedidos.');
+        return false;
+      }
+      if (!STORES.includes(loja) || !Number.isInteger(quantidade) || quantidade < 1 || quantidade > 999) {
         showToast('Não foi possível registrar: confira loja e quantidade (1 a 999).');
         return false;
       }
-      let item = { id: makeId(), store, quantity, createdAt: new Date().toISOString(), origin };
-      if (remoteMode) {
-        try {
-          const result = await apiRequest('/api/orders', { method: 'POST', body: { store, quantity, origin } });
-          item = result.order;
-          if (!launches.some(entry => entry.id === item.id)) {
-            launches.unshift(item);
-            launches.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-            render();
-          }
-        } catch (error) {
-          showToast('Pedido não sincronizado: ' + error.message);
-          return false;
+      const id = makeId();
+      const createdAtIso = new Date().toISOString();
+      const item = { id, loja, quantidade, createdAt: createdAtIso, origem };
+      try {
+        await setDoc(doc(db, 'users', currentUser.uid, 'lancamentos', id), {
+          loja,
+          quantidade,
+          createdAt: Timestamp.fromDate(new Date(createdAtIso)),
+          origem
+        });
+        if (!launches.some(entry => entry.id === id)) {
+          launches = [item, ...launches];
+          saveCache(currentUser.uid, launches);
+          render();
         }
-      } else if (!persistLaunch(item)) {
-        return false;
+      } catch (error) {
+        // Offline / falha: ainda tenta cache local e avisa.
+        launches = [item, ...launches];
+        saveCache(currentUser.uid, launches);
+        render();
+        setSyncNotice('Salvo no cache local; sincronização com Firestore falhou: ' + error.message, true);
+        showToast('Pedido no cache local. Verifique regras/rede do Firestore.');
+        if (origem === 'voz') {
+          const total = launches.filter(entry => entry.loja === loja).reduce((sum, entry) => sum + entry.quantidade, 0);
+          setVoiceStatus('success', 'Pedido registrado (local)', loja + ', +' + quantidade + '. Total ' + total + '.');
+          speak(loja + ', mais ' + quantidade + '. Total ' + total + '.');
+        }
+        return true;
       }
-      if (origin === 'voz') {
-        const total = launches.filter(entry => entry.store === store).reduce((sum, entry) => sum + entry.quantity, 0);
-        setVoiceStatus('success', 'Pedido registrado', store + ', +' + quantity + '. Total ' + total + '.');
-        speak(store + ', mais ' + quantity + '. Total ' + total + '.');
+      if (origem === 'voz') {
+        const total = launches.filter(entry => entry.loja === loja).reduce((sum, entry) => sum + entry.quantidade, 0);
+        setVoiceStatus('success', 'Pedido registrado', loja + ', +' + quantidade + '. Total ' + total + '.');
+        speak(loja + ', mais ' + quantidade + '. Total ' + total + '.');
       } else {
-        showToast('+' + quantity + ' para ' + store + ' registrado.');
+        showToast('+' + quantidade + ' para ' + loja + ' registrado.');
       }
       return true;
     }
 
     async function deleteLaunch(id) {
+      if (!currentUser) return;
       const item = launches.find(entry => entry.id === id);
       if (!item) return;
-      if (!window.confirm('Excluir este lançamento de ' + item.store + ' (+ ' + item.quantity + ')?')) return;
-      if (remoteMode) {
-        try {
-          await apiRequest('/api/orders/' + encodeURIComponent(id), { method: 'DELETE' });
-          launches = launches.filter(entry => entry.id !== id);
-          render();
-          showToast('Lançamento excluído da equipe.');
-        } catch (error) {
-          showToast('Não foi possível excluir: ' + error.message);
-        }
-        return;
+      if (!window.confirm('Excluir este lançamento de ' + item.loja + ' (+ ' + item.quantidade + ')?')) return;
+      try {
+        await deleteDoc(doc(db, 'users', currentUser.uid, 'lancamentos', id));
+        launches = launches.filter(entry => entry.id !== id);
+        saveCache(currentUser.uid, launches);
+        render();
+        showToast('Lançamento excluído.');
+      } catch (error) {
+        showToast('Não foi possível excluir: ' + error.message);
       }
-      const previous = launches;
-      launches = launches.filter(entry => entry.id !== id);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(launches)); }
-      catch (error) {
-        launches = previous;
-        showToast('Não foi possível salvar a exclusão. Tente novamente.');
-        return;
-      }
-      render();
-      showToast('Lançamento excluído.');
     }
 
     document.getElementById('undoButton').addEventListener('click', async () => {
-      if (!launches.length) return;
-      if (remoteMode) {
-        try {
-          const result = await apiRequest('/api/orders/latest', { method: 'DELETE' });
-          launches = launches.filter(item => item.id !== result.deletedId);
-          render();
-          showToast('Último lançamento da equipe desfeito.');
-        } catch (error) {
-          showToast('Não foi possível desfazer: ' + error.message);
-        }
-        return;
+      if (!currentUser || !launches.length) return;
+      const sorted = launches.slice().sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+      const latest = sorted[0];
+      if (!latest) return;
+      try {
+        await deleteDoc(doc(db, 'users', currentUser.uid, 'lancamentos', latest.id));
+        launches = launches.filter(item => item.id !== latest.id);
+        saveCache(currentUser.uid, launches);
+        render();
+        showToast('Último lançamento desfeito.');
+      } catch (error) {
+        showToast('Não foi possível desfazer: ' + error.message);
       }
-      const previous = launches[launches.length - 1];
-      launches.pop();
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(launches)); }
-      catch (error) {
-        launches.push(previous);
-        showToast('Não foi possível desfazer. Verifique o armazenamento do aparelho.');
-        return;
-      }
-      render();
-      showToast('Último lançamento desfeito.');
     });
 
     periodFilter.addEventListener('change', () => {
@@ -993,6 +925,126 @@
       window.setTimeout(() => window.print(), 250);
     });
 
+    // —— Auth forms ——
+    document.getElementById('showRegister').addEventListener('click', () => {
+      document.getElementById('registerForm').hidden = false;
+      document.getElementById('showRegister').hidden = true;
+    });
+    document.getElementById('cancelRegister').addEventListener('click', () => {
+      document.getElementById('registerForm').hidden = true;
+      document.getElementById('showRegister').hidden = false;
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!firebaseReady) return showToast('Configure o Firebase primeiro.');
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById('loginEmail').value.trim(),
+          document.getElementById('loginPassword').value
+        );
+        document.getElementById('loginForm').reset();
+        showToast('Login realizado.');
+      } catch (error) {
+        showToast(authErrorMessage(error));
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!firebaseReady) return showToast('Configure o Firebase primeiro.');
+      const name = document.getElementById('registerName').value.trim();
+      const email = document.getElementById('registerEmail').value.trim();
+      const password = document.getElementById('registerPassword').value;
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        if (name) await updateProfile(cred.user, { displayName: name });
+        document.getElementById('registerForm').reset();
+        document.getElementById('registerForm').hidden = true;
+        document.getElementById('showRegister').hidden = false;
+        showToast('Conta criada.');
+      } catch (error) {
+        showToast(authErrorMessage(error));
+      }
+    });
+
+    document.getElementById('googleButton').addEventListener('click', async () => {
+      if (!firebaseReady) return showToast('Configure o Firebase primeiro.');
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(auth, provider);
+        showToast('Login com Google ok.');
+      } catch (error) {
+        if (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment') {
+          try {
+            await signInWithRedirect(auth, provider);
+            return;
+          } catch (redirectError) {
+            showToast(authErrorMessage(redirectError));
+            return;
+          }
+        }
+        showToast(authErrorMessage(error));
+      }
+    });
+
+    function ensureRecaptcha() {
+      if (recaptchaVerifier) return recaptchaVerifier;
+      recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        size: 'invisible',
+        callback: () => { /* token pronto */ },
+        'expired-callback': () => {
+          showToast('reCAPTCHA expirou. Tente enviar o SMS de novo.');
+        }
+      });
+      return recaptchaVerifier;
+    }
+
+    document.getElementById('phoneSendButton').addEventListener('click', async () => {
+      if (!firebaseReady) return showToast('Configure o Firebase primeiro.');
+      const phone = document.getElementById('phoneInput').value.trim();
+      if (!phone) return showToast('Informe o telefone no formato +55…');
+      try {
+        const verifier = ensureRecaptcha();
+        confirmationResult = await signInWithPhoneNumber(auth, phone, verifier);
+        document.getElementById('phoneCodeLabel').hidden = false;
+        document.getElementById('phoneConfirmButton').hidden = false;
+        setAuthStatus('SMS enviado. Digite o código recebido.');
+        showToast('Código SMS enviado.');
+      } catch (error) {
+        if (recaptchaVerifier) {
+          try { recaptchaVerifier.clear(); } catch (_) { /* ignore */ }
+          recaptchaVerifier = null;
+        }
+        showToast(authErrorMessage(error));
+      }
+    });
+
+    document.getElementById('phoneConfirmButton').addEventListener('click', async () => {
+      if (!confirmationResult) return showToast('Peça o SMS primeiro.');
+      const code = document.getElementById('phoneCode').value.trim();
+      if (!code) return showToast('Informe o código SMS.');
+      try {
+        await confirmationResult.confirm(code);
+        confirmationResult = null;
+        document.getElementById('phoneCode').value = '';
+        showToast('Login com telefone ok.');
+      } catch (error) {
+        showToast(authErrorMessage(error));
+      }
+    });
+
+    document.getElementById('logoutButton').addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+        showToast('Você saiu.');
+      } catch (error) {
+        showToast('Não foi possível sair: ' + error.message);
+      }
+    });
+
+    // —— QR ——
     const qrVideo = document.getElementById('qrVideo');
     const qrToggle = document.getElementById('qrToggle');
     const qrStatus = document.getElementById('qrStatus');
@@ -1018,9 +1070,7 @@
         oscillator.start();
         oscillator.stop(context.currentTime + 0.12);
         oscillator.onended = () => context.close();
-      } catch (error) {
-        // A leitura continua válida mesmo se o aparelho bloquear o som.
-      }
+      } catch (_) { /* ignore */ }
     }
 
     async function scanQrFrame() {
@@ -1042,7 +1092,7 @@
               playScanFeedback();
               setQrStatus('Pedido bipado para ' + store + ' (+1). Afaste o QR da câmera para ler o próximo.');
             } else {
-              setQrStatus('Não foi possível salvar este pedido. Verifique o armazenamento e tente novamente.');
+              setQrStatus('Não foi possível salvar este pedido.');
             }
           } else {
             lastQrDetectedAt = now;
@@ -1051,71 +1101,9 @@
           lastQrValue = '';
         }
         qrFrame = requestAnimationFrame(scanQrFrame);
-      } catch (error) {
+      } catch (_) {
         stopQrScanner();
-        setQrStatus('Falha ao ler o QR Code. Feche e abra o leitor novamente; se persistir, atualize o Chrome.');
-        showToast('O leitor encontrou um erro ao analisar a imagem da câmera.');
-      }
-    }
-
-    async function startQrScanner() {
-      if (qrStarting) return;
-      if (!('BarcodeDetector' in window)) {
-        setQrStatus('Este navegador não oferece leitura QR integrada. Tente no Chrome atualizado para Android.');
-        showToast('Leitor QR indisponível neste navegador.');
-        return;
-      }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setQrStatus('A câmera exige contexto seguro. Abra esta página em HTTPS ou em localhost e permita o acesso à câmera.');
-        showToast('A câmera não está disponível neste endereço. Use HTTPS ou localhost.');
-        return;
-      }
-      qrStarting = true;
-      qrToggle.disabled = true;
-      setQrStatus('Preparando a câmera…');
-      try {
-        const formats = await window.BarcodeDetector.getSupportedFormats();
-        if (!formats.includes('qr_code')) {
-          setQrStatus('O navegador não oferece detecção de QR Code. Atualize o Chrome ou use os botões manuais.');
-          qrStarting = false;
-          qrToggle.disabled = false;
-          return;
-        }
-        qrDetector = new window.BarcodeDetector({ formats: ['qr_code'] });
-        qrStream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: { facingMode: { ideal: 'environment' } }
-        });
-        if (document.hidden) {
-          stopQrScanner();
-          setQrStatus('Leitor fechado porque o app saiu da tela. Toque em Abrir leitor QR para continuar.');
-          return;
-        }
-        qrVideo.srcObject = qrStream;
-        await qrVideo.play();
-        qrActive = true;
-        qrStarting = false;
-        lastQrValue = '';
-        cameraWrap.classList.add('visible');
-        qrToggle.classList.add('stop');
-        qrToggle.textContent = '■ Fechar leitor QR';
-        qrToggle.setAttribute('aria-pressed', 'true');
-        qrToggle.disabled = false;
-        document.getElementById('qrStore').disabled = true;
-        setQrStatus('Câmera ligada. Aponte para o QR do pedido; cada código será contado uma vez até ser afastado.');
-        qrFrame = requestAnimationFrame(scanQrFrame);
-      } catch (error) {
-        stopQrScanner();
-        if (error.name === 'NotAllowedError' || error.name === 'SecurityError') {
-          setQrStatus('Permissão da câmera recusada ou bloqueada. Autorize a câmera nas configurações do navegador e tente novamente.');
-        } else if (error.name === 'NotFoundError' || error.name === 'OverconstrainedError') {
-          setQrStatus('Não foi encontrada uma câmera compatível neste aparelho.');
-        } else if (error.name === 'NotReadableError') {
-          setQrStatus('A câmera está em uso por outro aplicativo. Feche-o e tente novamente.');
-        } else {
-          setQrStatus('Não foi possível abrir o leitor. Confira a permissão da câmera e use HTTPS ou localhost.');
-        }
-        showToast('Não foi possível iniciar a câmera. Confira a mensagem do leitor.');
+        setQrStatus('Falha ao ler o QR Code. Feche e abra o leitor novamente.');
       }
     }
 
@@ -1131,17 +1119,66 @@
       qrVideo.srcObject = null;
       cameraWrap.classList.remove('visible');
       qrToggle.classList.remove('stop');
-      qrToggle.textContent = '▦ Abrir leitor QR';
+      qrToggle.textContent = 'Abrir leitor QR';
       qrToggle.setAttribute('aria-pressed', 'false');
       qrToggle.disabled = false;
       document.getElementById('qrStore').disabled = false;
       lastQrValue = '';
     }
 
+    async function startQrScanner() {
+      if (qrStarting) return;
+      if (!('BarcodeDetector' in window)) {
+        setQrStatus('Este navegador não oferece leitura QR integrada. Use Chrome atualizado no Android.');
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setQrStatus('A câmera exige HTTPS ou localhost.');
+        return;
+      }
+      qrStarting = true;
+      qrToggle.disabled = true;
+      setQrStatus('Preparando a câmera…');
+      try {
+        const formats = await window.BarcodeDetector.getSupportedFormats();
+        if (!formats.includes('qr_code')) {
+          setQrStatus('Detecção de QR Code indisponível neste navegador.');
+          qrStarting = false;
+          qrToggle.disabled = false;
+          return;
+        }
+        qrDetector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        qrStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: 'environment' } }
+        });
+        qrVideo.srcObject = qrStream;
+        await qrVideo.play();
+        qrActive = true;
+        qrStarting = false;
+        lastQrValue = '';
+        cameraWrap.classList.add('visible');
+        qrToggle.classList.add('stop');
+        qrToggle.textContent = 'Fechar leitor QR';
+        qrToggle.setAttribute('aria-pressed', 'true');
+        qrToggle.disabled = false;
+        document.getElementById('qrStore').disabled = true;
+        setQrStatus('Câmera ligada. Aponte para o QR do pedido.');
+        qrFrame = requestAnimationFrame(scanQrFrame);
+      } catch (error) {
+        stopQrScanner();
+        if (error.name === 'NotAllowedError' || error.name === 'SecurityError') {
+          setQrStatus('Permissão da câmera recusada.');
+        } else {
+          setQrStatus('Não foi possível abrir o leitor. Use HTTPS ou localhost.');
+        }
+      }
+    }
+
     qrToggle.addEventListener('click', () => {
       if (qrActive) {
         stopQrScanner();
-        setQrStatus('Leitor fechado. Escolha uma loja e abra a câmera para continuar.');
+        setQrStatus('Leitor fechado.');
       } else {
         startQrScanner();
       }
@@ -1150,10 +1187,11 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && qrActive) {
         stopQrScanner();
-        setQrStatus('Leitor fechado porque o app saiu da tela. Toque em Abrir leitor QR para continuar.');
+        setQrStatus('Leitor fechado porque o app saiu da tela.');
       }
     });
 
+    // —— Voice ——
     function normalize(text) {
       return text.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
     }
@@ -1194,11 +1232,10 @@
 
     function parseUtterance(transcript) {
       const normalized = normalize(transcript);
-      const stores = ['Mercado Livre', 'Kwai FreeVest', 'Temu ClickVest', 'Tik Tok J&T', 'Shopee', 'Shein', 'Kwai', 'TikTok'];
+      const stores = ['Mercado Livre', 'Shopee', 'Shein', 'Kwai', 'TikTok'];
       const spokenAliases = {
-        'Tik Tok J&T': ['tik tok j t', 'tiktok j t', 'tik tok j e t', 'tiktok j e t'],
-        'Kwai FreeVest': ['kwai freevest', 'kwai free vest'],
-        'Temu ClickVest': ['temu clickvest', 'temu click vest']
+        'Mercado Livre': ['mercado livre', 'mercado livre', 'mercadolivre'],
+        TikTok: ['tiktok', 'tik tok']
       };
       let store = null;
       for (const candidate of stores) {
@@ -1226,40 +1263,24 @@
       return { store, quantity };
     }
 
-    function setVoiceStatus(state, title, message) {
-      voiceTitle.textContent = title;
-      voiceStatus.textContent = message;
-      voiceIndicator.className = 'voice-indicator' + (state ? ' ' + state : '');
-    }
-
-    function showToast(message) {
-      toast.textContent = message;
-      toast.classList.add('visible');
-      window.clearTimeout(toastTimer);
-      toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 3200);
-    }
-
-    function speak(message) {
-      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(message);
-      utterance.lang = 'pt-BR';
-      utterance.rate = 1;
-      window.speechSynthesis.speak(utterance);
-    }
-
     function stopRecognition() {
       if (!recognition || !isListening) return;
       isListening = false;
       speakButton.setAttribute('aria-pressed', 'false');
-      speakButton.textContent = '🎙️ Falar';
-      try { recognition.stop(); } catch (error) { /* A captura pode já ter terminado. */ }
+      speakButton.textContent = 'Falar';
+      try { recognition.stop(); } catch (_) { /* already stopped */ }
     }
 
     function startRecognition() {
       if (!recognitionApi) {
-        setVoiceStatus('error', 'Comando de voz indisponível', 'Este navegador não oferece reconhecimento de voz. No iPhone/iPad o Safari pode não ser compatível; use Chrome no Android ou os botões manuais.');
-        showToast('Reconhecimento de voz não suportado. Você ainda pode lançar pedidos manualmente.');
+        setVoiceStatus('error', 'Comando de voz indisponível',
+          'Este navegador não oferece Web Speech Recognition. No Safari/iOS o suporte é limitado ou inexistente; use Chrome no Android ou os botões manuais.');
+        showToast('Reconhecimento de voz não suportado neste navegador.');
+        return;
+      }
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        setVoiceStatus('error', 'Microfone bloqueado', 'Abra o app em HTTPS ou em localhost para usar o microfone.');
+        showToast('Microfone exige HTTPS ou localhost.');
         return;
       }
       try {
@@ -1271,7 +1292,7 @@
         recognition.onstart = () => {
           isListening = true;
           speakButton.setAttribute('aria-pressed', 'true');
-          speakButton.textContent = '■ Parar de ouvir';
+          speakButton.textContent = 'Parar de ouvir';
           setVoiceStatus('listening', 'Ouvindo…', 'Diga uma loja e a quantidade. Exemplo: “mais 2 Shein”.');
         };
         recognition.onresult = event => {
@@ -1279,7 +1300,7 @@
           if (!result || !result.isFinal) return;
           isListening = false;
           speakButton.setAttribute('aria-pressed', 'false');
-          speakButton.textContent = '🎙️ Falar';
+          speakButton.textContent = 'Falar';
           setVoiceStatus('processing', 'Processando fala…', 'Reconhecido: “' + result[0].transcript.trim() + '”');
           const parsed = parseUtterance(result[0].transcript);
           if (parsed.error) {
@@ -1292,12 +1313,17 @@
         recognition.onerror = event => {
           isListening = false;
           speakButton.setAttribute('aria-pressed', 'false');
-          speakButton.textContent = '🎙️ Falar';
-          let message = 'O microfone não pôde ser usado. Confira a permissão do navegador e tente novamente.';
-          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') message = 'Permissão de microfone recusada. Autorize o microfone nas configurações do navegador e tente novamente.';
-          else if (event.error === 'no-speech') message = 'Não ouvi uma fala. Toque em Falar e tente novamente.';
-          else if (event.error === 'audio-capture') message = 'Nenhum microfone disponível. Confira o aparelho ou use os botões manuais.';
-          else if (event.error === 'network') message = 'Falha de conexão do serviço de voz. Tente novamente ou use os botões manuais.';
+          speakButton.textContent = 'Falar';
+          let message = 'O microfone não pôde ser usado. Confira a permissão do navegador.';
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            message = 'Permissão de microfone recusada. Autorize o microfone e tente novamente.';
+          } else if (event.error === 'no-speech') {
+            message = 'Não ouvi uma fala. Toque em Falar e tente novamente.';
+          } else if (event.error === 'audio-capture') {
+            message = 'Nenhum microfone disponível. Use os botões manuais.';
+          } else if (event.error === 'network') {
+            message = 'Falha de conexão do serviço de voz. Tente novamente ou use os botões manuais.';
+          }
           setVoiceStatus('error', 'Erro de microfone / voz', message);
           showToast(message);
         };
@@ -1305,16 +1331,17 @@
           if (isListening) {
             isListening = false;
             speakButton.setAttribute('aria-pressed', 'false');
-            speakButton.textContent = '🎙️ Falar';
+            speakButton.textContent = 'Falar';
             setVoiceStatus('', 'Pronto para anotar', 'Toque em Falar e tente novamente.');
           }
         };
         recognition.start();
-      } catch (error) {
+      } catch (_) {
         isListening = false;
         speakButton.setAttribute('aria-pressed', 'false');
-        speakButton.textContent = '🎙️ Falar';
-        setVoiceStatus('error', 'Não foi possível iniciar o microfone', 'Confira a permissão do microfone e, se estiver no Safari/iOS, tente em um navegador compatível.');
+        speakButton.textContent = 'Falar';
+        setVoiceStatus('error', 'Não foi possível iniciar o microfone',
+          'Confira a permissão do microfone. No Safari/iOS o reconhecimento de voz pode não funcionar; use Chrome no Android ou lançamento manual.');
         showToast('Não foi possível iniciar o microfone.');
       }
     }
@@ -1328,8 +1355,36 @@
       }
     });
 
+    // —— Boot Firebase ——
+    const config = window.FIREBASE_CONFIG;
+    if (!isConfigReady(config)) {
+      configBanner.hidden = false;
+      firebaseReady = false;
+      setAuthStatus('Firebase ainda não configurado. Preencha firebase-config.js com o SDK Web do projeto pedidos-marketplace (veja o README).');
+      showSignedOut();
+    } else {
+      try {
+        const app = initializeApp(config);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        firebaseReady = true;
+        setAuthStatus('Conectando…');
+        getRedirectResult(auth).catch(error => {
+          if (error) showToast(authErrorMessage(error));
+        });
+        onAuthStateChanged(auth, user => {
+          if (user) showSignedIn(user);
+          else showSignedOut();
+        });
+      } catch (error) {
+        configBanner.hidden = false;
+        firebaseReady = false;
+        setAuthStatus('Falha ao iniciar Firebase: ' + error.message);
+        showSignedOut();
+      }
+    }
+
     render();
-    void initializeAccount();
   </script>
 </body>
 </html>

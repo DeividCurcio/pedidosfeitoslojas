@@ -1,17 +1,18 @@
 {
   "name": "controle-pedidos-entregas",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "API própria de contas e pedidos compartilhados para Controle de Pedidos — Entregas",
+  "description": "Controle de Pedidos — Entregas: web app com Firebase Auth + Firestore (voz e manual)",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test"
-  },
-  "dependencies": {
-    "better-sqlite3": "^12.4.1"
+    "test": "node --test",
+    "firebase": "npx -y firebase-tools@latest",
+    "deploy:rules": "npx -y firebase-tools@latest deploy --only firestore:rules",
+    "deploy:auth": "npx -y firebase-tools@latest deploy --only auth",
+    "deploy:hosting": "npx -y firebase-tools@latest deploy --only hosting"
   }
 }

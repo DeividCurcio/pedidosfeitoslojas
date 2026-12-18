@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection path: users/{userId}/lancamentos/{lancamentoId}
+    // Document ID: client-generated UUID (string)
+    // Fields:
+    //   - loja: string (required, one of STORES, max 80) — marketplace store name
+    //   - quantidade: int (required, 1..999) — order count for this lançamento
+    //   - createdAt: timestamp (required, immutable after create) — local clock at create
+    //   - origem: string (required, enum: "voz" | "manual" | "qr")
+    //
+    // Access: only the authenticated owner (userId == auth.uid) may read/write.
+    // App query: orderBy('createdAt', 'desc') on the user's subcollection.
+    // No public reads. No cross-user access. No PII stored in these docs.
+    //
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidLoja(loja) {
+      return loja is string
+        && loja.size() > 0
+        && loja.size() <= 80
+        && loja in ['Shopee', 'Shein', 'Mercado Livre', 'Kwai', 'TikTok'];
+    }
+
+    function isValidQuantidade(q) {
+      return q is int && q >= 1 && q <= 999;
+    }
+
+    function isValidOrigem(origem) {
+      return origem is string && origem in ['voz', 'manual', 'qr'];
+    }
+
+    // Domain validator — used on BOTH create and update
+    function isValidLancamento(data) {
+      return hasOnlyAllowedFields(['loja', 'quantidade', 'createdAt', 'origem'])
+        && isValidLoja(data.loja)
+        && isValidQuantidade(data.quantidade)
+        && isValidOrigem(data.origem)
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId}/lancamentos/{lancamentoId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && isValidLancamento(request.resource.data);
+
+      allow update: if isOwner(userId)
+        && isValidLancamento(request.resource.data)
+        && areImmutableFieldsUnchanged(['createdAt']);
+
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
