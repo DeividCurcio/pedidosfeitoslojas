@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "466794436632",
+    "project_id": "pedidos-marketplace",
+    "storage_bucket": "pedidos-marketplace.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:466794436632:android:6e7d0701fd1fba3160cb6d",
+        "android_client_info": {
+          "package_name": "com.deividcurcio.pedidosmarketplace"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAP5SXBkKJN1fOum6Uy__E-N86Su7mQeiM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

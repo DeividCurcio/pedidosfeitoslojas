@@ -1,12 +1,13 @@
 /**
- * Preencha com o config real do app Web (projeto pedidos-marketplace).
- * Veja firebase-config.example.js e o README.
+ * Firebase Web SDK config — project pedidos-marketplace
+ * (pulled via `firebase apps:sdkconfig WEB`; client apiKey is public by design)
  */
 window.FIREBASE_CONFIG = {
-  apiKey: 'YOUR_API_KEY',
+  apiKey: 'AIzaSyDxPDqIkGwuREHYGohMS3wSrm1YfgTVk-M',
   authDomain: 'pedidos-marketplace.firebaseapp.com',
   projectId: 'pedidos-marketplace',
-  storageBucket: 'pedidos-marketplace.appspot.com',
-  messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-  appId: 'YOUR_APP_ID'
+  storageBucket: 'pedidos-marketplace.firebasestorage.app',
+  messagingSenderId: '466794436632',
+  appId: '1:466794436632:web:89f4049c3a42cb5060cb6d',
+  measurementId: 'G-8WDGDFQH9W'
 };
