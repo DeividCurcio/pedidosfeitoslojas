@@ -11,7 +11,8 @@ Mobile-first web app to count delivery orders per marketplace store by **voice**
 3. Fill `firebase-config.js` with the **Web** SDK config (see below).
 4. `npm start` → open `http://localhost:3000` (HTTPS or localhost required for mic / Google popup / Phone reCAPTCHA).
 
-Or deploy Hosting: `npm run deploy:hosting` (after login + config).
+Or open the deployed app: https://pedidos-marketplace.web.app  
+Redeploy Hosting: `npm run deploy:hosting` (after login + config).
 
 ## Firebase project setup (CLI-first)
 
